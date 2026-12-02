@@ -2946,10 +2946,46 @@ tr:hover td{background:rgba(255,255,255,0.02);}
         <button id="db-btn-carousel" onclick="dbConfirmCarousel()" style="display:none;background:var(--gold);color:var(--black);border:none;padding:6px 18px;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;font-weight:600">Confirmar carrusel</button>
       </div>
     </div>
+    <div id="db-portfolio-selection" hidden style="margin-bottom:12px">
+      <button type="button" id="db-select-all" class="btn-add">Seleccionar todas</button>
+      <button type="button" id="db-clear-all" class="btn-add">Limpiar selección</button>
+    </div>
     <div id="db-loading" style="text-align:center;padding:40px;color:var(--gray);font-size:11px;letter-spacing:2px">Ingresa una carpeta para comenzar</div>
     <div id="db-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px"></div>
   </div>
 </div>
+
+<script>
+(() => {
+  const modal = document.getElementById('drive-browser-modal');
+  const grid = document.getElementById('db-grid');
+  const controls = document.getElementById('db-portfolio-selection');
+  const selectAll = document.getElementById('db-select-all');
+  const clearAll = document.getElementById('db-clear-all');
+  const portfolioButton = document.getElementById('db-btn-portfolio');
+  const selectionBar = document.getElementById('db-selection-bar');
+
+  function updateControls() {
+    controls.hidden = modal.style.display === 'none' ||
+      portfolioButton.style.display === 'none' ||
+      Boolean(typeof pendingPhotoCallback !== 'undefined' && pendingPhotoCallback) ||
+      !grid.querySelector('.db-item');
+    selectAll.disabled = !grid.querySelector('.db-item:not(.db-sel)');
+    clearAll.disabled = selectionBar.style.display === 'none';
+  }
+
+  selectAll.addEventListener('click', () => {
+    grid.querySelectorAll('.db-item:not(.db-sel)').forEach(photo => photo.click());
+  });
+  clearAll.addEventListener('click', () => dbClearSelection());
+
+  const observer = new MutationObserver(updateControls);
+  observer.observe(grid, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  for (const element of [modal, portfolioButton, selectionBar]) {
+    observer.observe(element, {attributes:true, attributeFilter:['style']});
+  }
+})();
+</script>
 
 <!-- GSheet Services Selector Modal -->
 <div id="svc-selector-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:3000;overflow-y:auto;padding:24px">
