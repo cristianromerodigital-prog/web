@@ -1199,12 +1199,14 @@ body::before {
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
 </a>
 
+<script src="/portfolio/public-content.js"></script>
+<script src="/portfolio/gallery.js"></script>
 <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ── CONFIG ──
 const CONFIG = {
-  CF_URL:                   'https://web.cristian-romero-digital.workers.dev',
+  CF_URL:                   PUBLIC_CONTENT_URL,
   LOCALE:                   'es-AR',
-  CF_KEYS:                  ["crd_portfolio","crd_testimonials","crd_posts","crd_settings","crd_content","crd_site_photos","crd_hero_video_url","crd_categories","crd_proveedores"],
+  CF_KEYS:                  [...PORTFOLIO_CONTENT_KEYS,"crd_testimonials","crd_posts","crd_settings","crd_content","crd_site_photos","crd_hero_video_url","crd_proveedores"],
   EMAILJS_KEY:              'odUJtdh1Z0U27ZkaN',
   EMAILJS_SERVICE:          'service_35rtklk',
   EMAILJS_TEMPLATE_CONTACT: 'template_bdpe4yq',
@@ -1222,29 +1224,6 @@ const CONFIG = {
 })();
 
 // ── CLOUDFLARE SYNC — load data from cloud ──
-async function loadFromCloud() {
-  try {
-    await Promise.all(CONFIG.CF_KEYS.map(async key => {
-      const res = await fetch(CONFIG.CF_URL + '/' + key + '?t=' + Date.now()); // bypass cache
-      const text = await res.text();
-      if (text && text !== 'null') {
-        localStorage.setItem(key, text); // always overwrite with cloud data
-      }
-    }));
-  } catch(e) {
-    console.log('Cloud sync failed, using localStorage:', e.message);
-  }
-}
-// ── STORAGE HELPERS ──
-const S = {
-  get: k => { try { return JSON.parse(localStorage.getItem(k)) } catch(e) { return null } },
-  set: (k,v) => localStorage.setItem(k, JSON.stringify(v))
-};
-
-function escAttr(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
 // ── DEFAULT DATA ──
 function initDefaults() {
   if (!S.get('crd_testimonials')) {
@@ -1287,7 +1266,7 @@ function renderAllAndScrollToHash() {
   renderAll();
   if (location.hash) scrollToSection(location.hash);
 }
-loadFromCloud().then(renderAllAndScrollToHash).catch(renderAllAndScrollToHash);
+loadFromCloud(CONFIG.CF_KEYS).then(renderAllAndScrollToHash).catch(renderAllAndScrollToHash);
 
 // ── PRELOADER ──
 window.addEventListener('load', () => {
@@ -1385,11 +1364,6 @@ function updateCountdown() {
 updateCountdown(); setInterval(updateCountdown, 1000);
 
 // ── PORTFOLIO ──
-let portfolioItems = [];
-let lightboxItems = [];
-let currentFilter = 'all';
-let lightboxIndex = 0;
-
 function renderProveedores() {
   const section = document.getElementById('proveedores');
   const strip = document.getElementById('providers-strip');
@@ -1405,110 +1379,6 @@ function renderProveedores() {
     </a>
   `).join('');
 }
-
-function renderPortfolioFilters() {
-  try {
-    const cats = JSON.parse(localStorage.getItem('crd_categories'));
-    if(!cats || !cats.length) return;
-    const enabled = cats.filter(c => c.enabled);
-    if(!enabled.length) return;
-    const container = document.querySelector('.portfolio-filters');
-    if(!container) return;
-    container.innerHTML = '<button class="filter-btn active" data-filter="all">Todos</button>' +
-      enabled.map(c => `<button class="filter-btn" data-filter="${c.key}">${c.name}</button>`).join('');
-    // Re-attach filter events
-    container.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        renderPortfolio();
-      });
-    });
-  } catch(e) {}
-}
-
-function shuffleArray(arr) {
-  for(let i = arr.length-1; i>0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [arr[i],arr[j]] = [arr[j],arr[i]];
-  }
-  return arr;
-}
-
-function renderPortfolio() {
-  const grid = document.getElementById('portfolio-grid');
-  const empty = document.getElementById('portfolio-empty');
-  let items = S.get('crd_portfolio') || [];
-  items = shuffleArray([...items]);
-  const _pool = currentFilter === 'all' ? items : items.filter(i => i.category === currentFilter);
-  const filtered = currentFilter === 'all' ? _pool.slice(0, 20) : _pool;
-  portfolioItems = filtered;
-  lightboxItems = filtered.filter(i => i.url);
-  if (!filtered.length) { grid.innerHTML=''; empty.style.display='block'; return; }
-  empty.style.display='none';
-  grid.innerHTML = filtered.map((item,idx) => `
-    <div class="portfolio-item ${item.wide ? 'wide' : ''}" data-idx="${idx}" data-filter="${item.category}">
-      ${item.url
-        ? `<img src="${item.url}" alt="${item.title}" loading="lazy">`
-        : `<div class="portfolio-placeholder"><svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="opacity:0.2"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>${item.title}</span></div>`
-      }
-      <div class="portfolio-item-overlay">
-        <div class="portfolio-item-info">
-          <div class="portfolio-item-cat">${item.category}</div>
-          <div class="portfolio-item-title">${item.title}</div>
-        </div>
-      </div>
-    </div>
-  `).join('');
-  grid.querySelectorAll('.portfolio-item').forEach((el, i) => {
-    setTimeout(() => el.classList.add('in-view'), i * 60);
-    el.addEventListener('click', () => openLightbox(parseInt(el.dataset.idx)));
-  });
-}
-
-document.querySelectorAll('.filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentFilter = btn.dataset.filter;
-    renderPortfolio();
-  });
-});
-
-function openLightbox(idx) {
-  const item = portfolioItems[idx];
-  if (!item || !item.url) return;
-  lightboxIndex = lightboxItems.findIndex(i => i.id === item.id);
-  if (lightboxIndex < 0) lightboxIndex = 0;
-  showLightboxItem();
-}
-function showLightboxItem() {
-  const item = lightboxItems[lightboxIndex];
-  if (!item) return;
-  document.getElementById('lightbox-img').src = item.url;
-  const cap = document.getElementById('lightbox-caption');
-  const cnt = document.getElementById('lightbox-counter');
-  if(cap) cap.textContent = item.title + ' · ' + item.category;
-  if(cnt) cnt.textContent = (lightboxIndex+1) + ' / ' + lightboxItems.length;
-  document.getElementById('lightbox').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  document.body.style.overflow = '';
-}
-document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-document.getElementById('lightbox').addEventListener('click', e => { if(e.target===e.currentTarget) closeLightbox(); });
-document.getElementById('lightbox-prev').addEventListener('click', e => { e.stopPropagation(); if(!lightboxItems.length) return; lightboxIndex = (lightboxIndex-1+lightboxItems.length)%lightboxItems.length; showLightboxItem(); });
-document.getElementById('lightbox-next').addEventListener('click', e => { e.stopPropagation(); if(!lightboxItems.length) return; lightboxIndex = (lightboxIndex+1)%lightboxItems.length; showLightboxItem(); });
-document.addEventListener('keydown', e => {
-  if(e.key==='Escape') closeLightbox();
-  const lb = document.getElementById('lightbox');
-  if(!lb || !lb.classList.contains('open') || !lightboxItems.length) return;
-  if(e.key==='ArrowRight') { lightboxIndex=(lightboxIndex+1)%lightboxItems.length; showLightboxItem(); }
-  if(e.key==='ArrowLeft') { lightboxIndex=(lightboxIndex-1+lightboxItems.length)%lightboxItems.length; showLightboxItem(); }
-});
 
 // ── TESTIMONIALS ──
 const GOOGLE_SVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>`;
@@ -1753,22 +1623,6 @@ function applySitePhotos() {
 }
 
 // ── PORTFOLIO SCROLL REVEAL — fotos se levantan del piso ──
-function initPortfolioReveal() {
-  const grid = document.getElementById('portfolio-grid');
-  if (!grid) return;
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const items = entry.target.querySelectorAll('.portfolio-item');
-        items.forEach((item, i) => {
-          setTimeout(() => item.classList.add('in-view'), i * 80);
-        });
-        revealObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.05 });
-  revealObserver.observe(grid);
-}
 // ── APPLY CONTENT FROM ADMIN ──
 function parseText(t) {
   if(!t) return '';
@@ -1938,38 +1792,6 @@ document.getElementById('legal-modal').addEventListener('click', function(e) {
 });
 
 // ── WA CTA HANDLER ──
-function openWA(msgKey) {
-  let c = {};
-  try { c = JSON.parse(localStorage.getItem('crd_content')) || {}; } catch(e) {}
-  // Read WA number from crd_content first, fallback to crd_settings
-  let wa = (c.contact && c.contact.wa_number) || '';
-  if(!wa) {
-    try {
-      const s = JSON.parse(localStorage.getItem('crd_settings')) || {};
-      wa = (s.waSuffix || '5491100000000').replace(/[^0-9]/g,'');
-    } catch(e) { wa = '5491100000000'; }
-  }
-  wa = wa.replace(/[^0-9]/g,'');
-  const msgs = (c.cta_messages) || {};
-  const defaultMsgs = {
-    consultar: 'Hola! Me interesa consultar disponibilidad para mi evento.',
-    portfolio: 'Hola! Quisiera ver más trabajos y consultar sobre sus servicios.',
-    boda: 'Hola! Quisiera consultar sobre paquetes para mi boda.',
-    xv: 'Hola! Quisiera consultar sobre paquetes para los 15 años.',
-    servicios: 'Hola! Quisiera obtener más información sobre sus servicios.',
-    precios: 'Hola! Quisiera consultar sobre precios y disponibilidad.',
-    consultar_nav: 'Hola! Me interesa consultar disponibilidad.',
-  };
-  // Check if button is set to go to form instead
-  const destinations = (c.cta_destinations) || {};
-  if(destinations[msgKey] === 'form') {
-    document.getElementById('contacto')?.scrollIntoView({behavior:'smooth'});
-    return;
-  }
-  const text = msgs[msgKey] || defaultMsgs[msgKey] || defaultMsgs.consultar;
-  window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(text), '_blank');
-}
-
 // ── SOCIAL LINKS INIT ──
 function initSocialLinks() {
   try {

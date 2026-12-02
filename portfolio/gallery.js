@@ -1,0 +1,125 @@
+let portfolioItems = [];
+let lightboxItems = [];
+let currentFilter = 'all';
+let lightboxIndex = 0;
+
+function renderPortfolioFilters() {
+  try {
+    const cats = JSON.parse(localStorage.getItem('crd_categories'));
+    if(!cats || !cats.length) return;
+    const enabled = cats.filter(c => c.enabled);
+    if(!enabled.length) return;
+    const container = document.querySelector('#portfolio .portfolio-filters');
+    if(!container) return;
+    container.innerHTML = '<button class="filter-btn active" data-filter="all">Todos</button>' +
+      enabled.map(c => `<button class="filter-btn" data-filter="${escAttr(c.key)}">${escAttr(c.name)}</button>`).join('');
+    // Re-attach filter events
+    container.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderPortfolio();
+      });
+    });
+  } catch(e) {}
+}
+
+function shuffleArray(arr) {
+  for(let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function renderPortfolio() {
+  const grid = document.getElementById('portfolio-grid');
+  const empty = document.getElementById('portfolio-empty');
+  let items = S.get('crd_portfolio') || [];
+  items = shuffleArray([...items]);
+  const _pool = currentFilter === 'all' ? items : items.filter(i => i.category === currentFilter);
+  const filtered = currentFilter === 'all' ? _pool.slice(0, 20) : _pool;
+  portfolioItems = filtered;
+  lightboxItems = filtered.filter(i => i.url);
+  if (!filtered.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML = filtered.map((item,idx) => `
+    <div class="portfolio-item ${item.wide ? 'wide' : ''}" data-idx="${idx}" data-filter="${escAttr(item.category)}">
+      ${item.url
+        ? `<img src="${escAttr(item.url)}" alt="${escAttr(item.title)}" loading="lazy">`
+        : `<div class="portfolio-placeholder"><svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="opacity:0.2"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>${escAttr(item.title)}</span></div>`
+      }
+      <div class="portfolio-item-overlay">
+        <div class="portfolio-item-info">
+          <div class="portfolio-item-cat">${escAttr(item.category)}</div>
+          <div class="portfolio-item-title">${escAttr(item.title)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.portfolio-item').forEach((el, i) => {
+    setTimeout(() => el.classList.add('in-view'), i * 60);
+    el.addEventListener('click', () => openLightbox(parseInt(el.dataset.idx)));
+  });
+}
+
+document.querySelectorAll('#portfolio .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#portfolio .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderPortfolio();
+  });
+});
+
+function openLightbox(idx) {
+  const item = portfolioItems[idx];
+  if (!item || !item.url) return;
+  lightboxIndex = lightboxItems.findIndex(i => i.id === item.id);
+  if (lightboxIndex < 0) lightboxIndex = 0;
+  showLightboxItem();
+}
+function showLightboxItem() {
+  const item = lightboxItems[lightboxIndex];
+  if (!item) return;
+  document.getElementById('lightbox-img').src = item.url;
+  const cap = document.getElementById('lightbox-caption');
+  const cnt = document.getElementById('lightbox-counter');
+  if(cap) cap.textContent = item.title + ' · ' + item.category;
+  if(cnt) cnt.textContent = (lightboxIndex+1) + ' / ' + lightboxItems.length;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', e => { if(e.target===e.currentTarget) closeLightbox(); });
+document.getElementById('lightbox-prev').addEventListener('click', e => { e.stopPropagation(); if(!lightboxItems.length) return; lightboxIndex = (lightboxIndex-1+lightboxItems.length)%lightboxItems.length; showLightboxItem(); });
+document.getElementById('lightbox-next').addEventListener('click', e => { e.stopPropagation(); if(!lightboxItems.length) return; lightboxIndex = (lightboxIndex+1)%lightboxItems.length; showLightboxItem(); });
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') closeLightbox();
+  const lb = document.getElementById('lightbox');
+  if(!lb || !lb.classList.contains('open') || !lightboxItems.length) return;
+  if(e.key==='ArrowRight') { lightboxIndex=(lightboxIndex+1)%lightboxItems.length; showLightboxItem(); }
+  if(e.key==='ArrowLeft') { lightboxIndex=(lightboxIndex-1+lightboxItems.length)%lightboxItems.length; showLightboxItem(); }
+});
+
+function initPortfolioReveal() {
+  const grid = document.getElementById('portfolio-grid');
+  if (!grid) return;
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const items = entry.target.querySelectorAll('.portfolio-item');
+        items.forEach((item, i) => {
+          setTimeout(() => item.classList.add('in-view'), i * 80);
+        });
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  revealObserver.observe(grid);
+}
