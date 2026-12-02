@@ -36,6 +36,7 @@ function shuffleArray(arr) {
 function renderPortfolio() {
   const grid = document.getElementById('portfolio-grid');
   const empty = document.getElementById('portfolio-empty');
+  const fastPreview = grid.hasAttribute('data-fast-preview');
   let items = S.get('crd_portfolio') || [];
   items = shuffleArray([...items]);
   const _pool = currentFilter === 'all' ? items : items.filter(i => i.category === currentFilter);
@@ -44,10 +45,12 @@ function renderPortfolio() {
   lightboxItems = filtered.filter(i => i.url);
   if (!filtered.length) { grid.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
-  grid.innerHTML = filtered.map((item,idx) => `
-    <div class="portfolio-item ${item.wide ? 'wide' : ''}" data-idx="${idx}" data-filter="${escAttr(item.category)}">
+  grid.innerHTML = filtered.map((item, idx) => {
+    const preview = fastPreview && /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(item.url);
+    return `
+    <div class="portfolio-item${fastPreview ? ' in-view' : ''} ${item.wide ? 'wide' : ''}" data-idx="${idx}" data-filter="${escAttr(item.category)}">
       ${item.url
-        ? `<img src="${escAttr(item.url)}" alt="${escAttr(item.title)}" loading="lazy">`
+        ? `<img src="${escAttr(preview ? item.url + '=w640-rw' : item.url)}" alt="${escAttr(item.title)}" loading="lazy"${fastPreview ? ' decoding="async"' : ''}>`
         : `<div class="portfolio-placeholder"><svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="opacity:0.2"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>${escAttr(item.title)}</span></div>`
       }
       <div class="portfolio-item-overlay">
@@ -57,9 +60,20 @@ function renderPortfolio() {
         </div>
       </div>
     </div>
-  `).join('');
-  grid.querySelectorAll('.portfolio-item').forEach((el, i) => {
-    setTimeout(() => el.classList.add('in-view'), i * 60);
+  `;
+  }).join('');
+  const photos = grid.querySelectorAll('.portfolio-item');
+  if (fastPreview) {
+    photos.forEach((photo, index) => {
+      const img = photo.querySelector('img');
+      const original = filtered[index].url;
+      if (img && img.getAttribute('src') !== original) {
+        img.addEventListener('error', () => { img.src = original; }, { once: true });
+      }
+    });
+  }
+  photos.forEach((el, i) => {
+    if (!fastPreview) setTimeout(() => el.classList.add('in-view'), i * 60);
     el.addEventListener('click', () => openLightbox(parseInt(el.dataset.idx)));
   });
 }

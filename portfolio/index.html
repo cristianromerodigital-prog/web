@@ -34,7 +34,7 @@
     <button class="filter-btn" data-filter="book-xv">Book de XV</button>
     <button class="filter-btn" data-filter="book-boda">Book Pre-Boda</button>
   </div>
-  <div class="portfolio-grid" id="portfolio-grid">
+  <div class="portfolio-grid" id="portfolio-grid" data-fast-preview>
     <!-- Populated by JS from localStorage -->
   </div>
   <div id="portfolio-empty" style="display:none;text-align:center;padding:80px;color:var(--gray);font-size:14px;letter-spacing:2px;">
@@ -54,7 +54,7 @@
   <button id="lightbox-next" aria-label="Foto siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,4 17,12 9,20"/></svg></button>
 </div>
 <script src="./public-content.js"></script>
-<script src="./gallery.js"></script>
+<script src="./gallery.js?v=2"></script>
 <script>
   function applyPortfolioBrand() {
     const settings = S.get('crd_settings') || {};
@@ -82,7 +82,6 @@
     applyPortfolioBrand();
     renderPortfolioFilters();
     renderPortfolio();
-    initPortfolioReveal();
   });
 </script>
 </body>
