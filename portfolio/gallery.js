@@ -13,7 +13,7 @@ function renderPortfolioFilters() {
     const container = document.querySelector('#portfolio .portfolio-filters');
     if(!container) return;
     container.innerHTML = '<button class="filter-btn active" data-filter="all">Todos</button>' +
-      enabled.map(c => `<button class="filter-btn" data-filter="${escAttr(c.key)}">${escAttr(c.name)}</button>`).join('');
+      enabled.map(c => `<button class="filter-btn" data-filter="${escAttr(c.key)}">${escAttr(c.key === 'casamiento' ? container.dataset.weddingLabel || c.name : c.name)}</button>`).join('');
     // Re-attach filter events
     container.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
