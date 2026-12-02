@@ -65,6 +65,7 @@ function renderPortfolio() {
   const photos = grid.querySelectorAll('.portfolio-item');
   if (fastPreview) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let nextRevealAt = 0;
     photos.forEach((photo, index) => {
       const img = photo.querySelector('img');
       if (!img) return;
@@ -74,9 +75,12 @@ function renderPortfolio() {
       }
       if (reducedMotion) return;
       const reveal = () => {
+        const now = performance.now();
+        const delay = Math.min(650, Math.max(0, nextRevealAt - now));
+        nextRevealAt = now + delay + 75;
         photo.animate(
-          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 180, delay: (index % 8) * 28, easing: 'ease-out', fill: 'backwards' }
+          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 420, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
         );
       };
       if (img.complete && img.naturalWidth) reveal();
