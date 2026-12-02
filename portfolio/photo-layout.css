@@ -1,0 +1,13 @@
+#portfolio-grid.portfolio-arranged {
+  columns: auto;
+}
+.portfolio-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--portfolio-columns), minmax(0, 1fr));
+  gap: var(--portfolio-gap);
+  align-items: start;
+}
+.portfolio-overflow-photo {
+  width: calc((100% + var(--portfolio-gap)) / var(--portfolio-columns) - var(--portfolio-gap));
+  margin-inline: auto;
+}
