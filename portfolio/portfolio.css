@@ -112,31 +112,6 @@ html { scroll-behavior: smooth; font-size: 16px; }
 #lightbox-caption { font-size:12px; letter-spacing:2px; color:rgba(255,255,255,0.45); text-transform:uppercase; }
 
 body { color:var(--ink); background:var(--paper); font-family:'DM Sans',sans-serif; }
-.portfolio-brand {
-  position:sticky; top:0; z-index:100; background:var(--paper);
-}
-.topbar, .brand-row {
-  display:flex; align-items:center; justify-content:space-between; padding:0 48px;
-}
-.topbar { height:37px; }
-.topbar-left { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); }
-.topbar-social { display:flex; gap:20px; align-items:center; }
-.topbar-social a { color:var(--ink2); display:flex; }
-.topbar-social a:hover { color:var(--ink); }
-.brand-row { border-bottom:1px solid var(--border); }
-.brand-row .logo { display:flex; align-items:center; gap:14px; padding:12px 0; text-decoration:none; }
-#navbar-logo-img { height:52px; width:auto; max-width:260px; object-fit:contain; }
-.brand-name {
-  font:300 19px 'Cormorant Garamond',serif;
-  letter-spacing:4px; text-transform:uppercase; color:var(--ink);
-}
-.brand-name span { color:var(--gold); }
-@media (max-width:768px) {
-  .topbar, .brand-row { padding-inline:20px; }
-  .brand-name { font-size:15px; letter-spacing:2px; }
-  #navbar-logo-img { max-width:36vw; }
-}
-
 @media (max-width:1024px) {
   .portfolio-grid { columns:3; }
   .portfolio-item.wide { column-span:all; }
