@@ -2971,7 +2971,13 @@ tr:hover td{background:rgba(255,255,255,0.02);}
       Boolean(typeof pendingPhotoCallback !== 'undefined' && pendingPhotoCallback) ||
       !grid.querySelector('.db-item');
     selectAll.disabled = !grid.querySelector('.db-item:not(.db-sel)');
-    clearAll.disabled = selectionBar.style.display === 'none';
+    const hasMarkedPhotos = Boolean(grid.querySelector('.db-item.db-sel'));
+    const hasSelection = selectionBar.style.display !== 'none';
+    if (hasMarkedPhotos && !hasSelection && modal.style.display !== 'none') {
+      dbClearSelection();
+      selectAll.disabled = false;
+    }
+    clearAll.disabled = !hasSelection;
   }
 
   selectAll.addEventListener('click', () => {
