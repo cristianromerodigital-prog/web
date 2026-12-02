@@ -87,9 +87,9 @@ function renderPortfolio() {
       photo.style.opacity = '';
       photo.animate(
         [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
       );
-      revealTimer = setTimeout(revealNext, 95);
+      revealTimer = setTimeout(revealNext, 135);
     }
 
     const revealObserver = reducedMotion ? null : new IntersectionObserver(entries => {
