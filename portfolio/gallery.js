@@ -66,6 +66,26 @@ function renderPortfolio() {
   if (fastPreview) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let nextRevealAt = 0;
+    const revealObserver = reducedMotion ? null : new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting);
+      visible.sort((a, b) => {
+        const topDifference = a.boundingClientRect.top - b.boundingClientRect.top;
+        return Math.abs(topDifference) < 8
+          ? a.boundingClientRect.left - b.boundingClientRect.left
+          : topDifference;
+      });
+      visible.forEach(({target}) => {
+        revealObserver.unobserve(target);
+        const now = performance.now();
+        const delay = Math.max(0, nextRevealAt - now);
+        nextRevealAt = now + delay + 95;
+        target.style.opacity = '';
+        target.animate(
+          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 420, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+        );
+      });
+    });
     photos.forEach((photo, index) => {
       const img = photo.querySelector('img');
       if (!img) return;
@@ -73,18 +93,11 @@ function renderPortfolio() {
       if (img.getAttribute('src') !== original) {
         img.addEventListener('error', () => { img.src = original; }, { once: true });
       }
-      if (reducedMotion) return;
-      const reveal = () => {
-        const now = performance.now();
-        const delay = Math.min(650, Math.max(0, nextRevealAt - now));
-        nextRevealAt = now + delay + 75;
-        photo.animate(
-          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 420, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
-        );
-      };
-      if (img.complete && img.naturalWidth) reveal();
-      else img.addEventListener('load', reveal, { once: true });
+      if (!revealObserver) return;
+      photo.style.opacity = '0';
+      const revealWhenVisible = () => revealObserver.observe(photo);
+      if (img.complete && img.naturalWidth) revealWhenVisible();
+      else img.addEventListener('load', revealWhenVisible, { once: true });
     });
   }
   photos.forEach((el, i) => {
