@@ -2,6 +2,7 @@ let portfolioItems = [];
 let lightboxItems = [];
 let currentFilter = 'all';
 let lightboxIndex = 0;
+let stopPreviewEffects = () => {};
 
 function renderPortfolioFilters() {
   try {
@@ -37,6 +38,7 @@ function renderPortfolio() {
   const grid = document.getElementById('portfolio-grid');
   const empty = document.getElementById('portfolio-empty');
   const fastPreview = grid.hasAttribute('data-fast-preview');
+  stopPreviewEffects();
   let items = S.get('crd_portfolio') || [];
   items = shuffleArray([...items]);
   const _pool = currentFilter === 'all' ? items : items.filter(i => i.category === currentFilter);
@@ -65,39 +67,71 @@ function renderPortfolio() {
   const photos = grid.querySelectorAll('.portfolio-item');
   if (fastPreview) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let nextRevealAt = 0;
+    const ready = new Set();
+    let revealTimer = null;
+
+    function revealNext() {
+      revealTimer = null;
+      const visible = [...ready].flatMap(photo => {
+        const rect = photo.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < window.innerHeight ? [{ photo, rect }] : [];
+      });
+      visible.sort((a, b) => Math.abs(a.rect.top - b.rect.top) < 8
+        ? a.rect.left - b.rect.left
+        : a.rect.top - b.rect.top);
+      if (!visible.length) return;
+
+      const { photo } = visible[0];
+      ready.delete(photo);
+      revealObserver.unobserve(photo);
+      photo.style.opacity = '';
+      photo.animate(
+        [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      revealTimer = setTimeout(revealNext, 95);
+    }
+
     const revealObserver = reducedMotion ? null : new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting);
-      visible.sort((a, b) => {
-        const topDifference = a.boundingClientRect.top - b.boundingClientRect.top;
-        return Math.abs(topDifference) < 8
-          ? a.boundingClientRect.left - b.boundingClientRect.left
-          : topDifference;
+      entries.forEach(({target, isIntersecting}) => {
+        if (isIntersecting) ready.add(target);
+        else ready.delete(target);
       });
-      visible.forEach(({target}) => {
-        revealObserver.unobserve(target);
-        const now = performance.now();
-        const delay = Math.max(0, nextRevealAt - now);
-        nextRevealAt = now + delay + 95;
-        target.style.opacity = '';
-        target.animate(
-          [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 420, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
-        );
-      });
+      if (ready.size && revealTimer === null) revealNext();
     });
+    const preloadObserver = new IntersectionObserver(entries => {
+      entries.forEach(({target, isIntersecting}) => {
+        if (!isIntersecting) return;
+        target.loading = 'eager';
+        preloadObserver.unobserve(target);
+      });
+    }, {rootMargin:'500px 0px'});
+    let active = true;
+    stopPreviewEffects = () => {
+      active = false;
+      preloadObserver.disconnect();
+      revealObserver?.disconnect();
+      clearTimeout(revealTimer);
+    };
+
     photos.forEach((photo, index) => {
       const img = photo.querySelector('img');
       if (!img) return;
       const original = filtered[index].url;
+      preloadObserver.observe(img);
       if (img.getAttribute('src') !== original) {
         img.addEventListener('error', () => { img.src = original; }, { once: true });
       }
       if (!revealObserver) return;
       photo.style.opacity = '0';
-      const revealWhenVisible = () => revealObserver.observe(photo);
+      const revealWhenVisible = () => { if (active) revealObserver.observe(photo); };
       if (img.complete && img.naturalWidth) revealWhenVisible();
-      else img.addEventListener('load', revealWhenVisible, { once: true });
+      else {
+        img.addEventListener('load', revealWhenVisible, { once: true });
+        img.addEventListener('error', () => {
+          if (img.getAttribute('src') === original && img.complete) photo.style.opacity = '';
+        });
+      }
     });
   }
   photos.forEach((el, i) => {
