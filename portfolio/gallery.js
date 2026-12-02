@@ -64,12 +64,23 @@ function renderPortfolio() {
   }).join('');
   const photos = grid.querySelectorAll('.portfolio-item');
   if (fastPreview) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     photos.forEach((photo, index) => {
       const img = photo.querySelector('img');
+      if (!img) return;
       const original = filtered[index].url;
-      if (img && img.getAttribute('src') !== original) {
+      if (img.getAttribute('src') !== original) {
         img.addEventListener('error', () => { img.src = original; }, { once: true });
       }
+      if (reducedMotion) return;
+      const reveal = () => {
+        photo.animate(
+          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 180, delay: (index % 8) * 28, easing: 'ease-out', fill: 'backwards' }
+        );
+      };
+      if (img.complete && img.naturalWidth) reveal();
+      else img.addEventListener('load', reveal, { once: true });
     });
   }
   photos.forEach((el, i) => {
