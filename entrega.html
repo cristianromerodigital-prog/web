@@ -39,6 +39,7 @@ body { background:var(--bg); color:var(--white); font-family:'Montserrat',sans-s
 @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
 .hero-logo-seal { width:88px; height:88px; margin:28px auto 0; display:none; background:transparent; border-radius:50%; overflow:hidden; }
 .hero-logo { width:100%; height:100%; object-fit:contain; filter:invert(1); mix-blend-mode:color-dodge; }
+.hero-logo.is-alpha { filter:none; mix-blend-mode:normal; }
 .hero-brand { font-weight:200; font-size:clamp(9px,1.3vw,13px); letter-spacing:.5em; text-transform:uppercase; color:var(--cyan); margin-bottom:28px; opacity:.85; }
 .hero-names { font-family:'Cormorant Garamond',serif; font-weight:300; font-style:italic; font-size:clamp(48px,8vw,100px); line-height:1; color:var(--white); text-shadow:0 0 60px rgba(0,212,232,.2); margin-bottom:14px; }
 .hero-ampersand { color:var(--gold); }
@@ -523,6 +524,30 @@ function startFrases() {
 }
 function stopFrases() { clearInterval(_fraseTimer); }
 
+// Logo oscuro sobre fondo claro (JPG del admin) → logo blanco con fondo transparente.
+// Lo oscuro queda blanco opaco, lo claro (fondo) transparente.
+function logoToWhiteAlpha(src) {
+  return fetch(src, { mode: 'cors' })
+    .then(r => { if(!r.ok) throw new Error('logo ' + r.status); return r.blob(); })
+    .then(blob => createImageBitmap(blob))
+    .then(bmp => {
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(bmp, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height);
+      const p = d.data;
+      for(let i = 0; i < p.length; i += 4) {
+        const lum = 0.299 * p[i] + 0.587 * p[i+1] + 0.114 * p[i+2];
+        const a = Math.max(0, Math.min(1, (235 - lum) / (235 - 70)));
+        p[i] = p[i+1] = p[i+2] = 255;
+        p[i+3] = Math.round(a * p[i+3]);
+      }
+      ctx.putImageData(d, 0, 0);
+      return c.toDataURL('image/png');
+    });
+}
+
 function applyLogo(src, filter) {
   if(!src) return;
   const heroImg = document.getElementById('hero-logo');
@@ -530,7 +555,11 @@ function applyLogo(src, filter) {
   const preImg  = document.getElementById('preloader-logo-img');
   const preWrap = document.getElementById('preloader-logo-wrap');
   const f = (filter !== undefined) ? filter : '';
-  if(heroImg) { heroImg.src = src; }
+  if(heroImg) {
+    logoToWhiteAlpha(src)
+      .then(url => { heroImg.classList.add('is-alpha'); heroImg.src = url; })
+      .catch(() => { heroImg.src = src; });
+  }
   if(seal) seal.style.display = 'block';
   if(preImg) { preImg.src = src; preImg.style.filter = f; preWrap.style.display = 'flex'; document.querySelector('.loading-spinner').style.display = 'none'; }
 }
