@@ -4,39 +4,129 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Invitados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Cormorant+Garamond:wght@300;400&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0a;color:#fff;font-family:'Montserrat',sans-serif;min-height:100vh;padding:24px 16px}
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Cormorant+Garamond:wght@300;400&display=swap');
-h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:28px;color:#c9a96e;margin-bottom:4px}
-.meta{font-size:10px;letter-spacing:2px;color:#555;margin-bottom:32px;text-transform:uppercase}
-.stats{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
-.stat{background:#111;border:1px solid #1e1e1e;border-radius:8px;padding:16px 24px;text-align:center;min-width:100px}
-.stat-n{font-size:32px;font-weight:500;color:#c9a96e}
+body{background:#060d0f;color:#fff;font-family:'Montserrat',sans-serif;min-height:100vh;padding:24px 16px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:28px;color:#c9a84c;margin-bottom:4px;text-transform:uppercase;letter-spacing:2px;text-align:center}
+.meta{font-size:10px;letter-spacing:2px;color:#555;margin-bottom:32px;text-transform:uppercase;text-align:center}
+.stats{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap;justify-content:center}
+.stat{background:#0a1416;border:1px solid #15201f;border-radius:8px;padding:16px 24px;text-align:center;min-width:100px}
+.stat-n{font-size:32px;font-weight:500;color:#00c896}
 .stat-l{font-size:9px;letter-spacing:2px;color:#555;text-transform:uppercase;margin-top:4px}
 .stat.si .stat-n{color:#4caf50}
 .stat.no .stat-n{color:#e57373}
-.actions{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
-.btn{padding:10px 20px;border:1px solid #333;background:transparent;color:#aaa;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all 0.2s}
-.btn:hover{border-color:#c9a96e;color:#c9a96e}
+.actions{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;justify-content:center}
+.btn{padding:10px 20px;border:1px solid #1e2c2e;background:transparent;color:#aaa;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.btn:hover{border-color:#00c896;color:#00c896}
 .btn-share{border-color:#25D366;color:#25D366}
 .btn-share:hover{background:#25D36620}
-.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.filter-btn{padding:6px 16px;border:1px solid #222;background:transparent;color:#666;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;border-radius:20px}
-.filter-btn.active{border-color:#c9a96e;color:#c9a96e;background:#c9a96e12}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;justify-content:center}
+.filter-btn{padding:6px 16px;border:1px solid #15201f;background:transparent;color:#666;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;border-radius:20px}
+.filter-btn.active{border-color:#00c896;color:#00c896;background:#00c89612}
+#table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;padding:10px 12px;font-size:9px;letter-spacing:2px;color:#555;text-transform:uppercase;border-bottom:1px solid #1a1a1a}
-td{padding:12px 12px;border-bottom:1px solid #111;color:#ccc;vertical-align:top}
+th{text-align:left;padding:10px 12px;font-size:9px;letter-spacing:2px;color:#555;text-transform:uppercase;border-bottom:1px solid #15201f}
+td{padding:12px 12px;border-bottom:1px solid #0e1718;color:#ccc;vertical-align:top}
 tr:last-child td{border-bottom:none}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;letter-spacing:1px;text-transform:uppercase}
 .badge.si{background:#4caf5020;color:#4caf50;border:1px solid #4caf5040}
 .badge.no{background:#e5737320;color:#e57373;border:1px solid #e5737340}
 .restricciones{font-size:10px;color:#666;margin-top:4px}
 .empty{text-align:center;padding:64px 0;color:#444;font-size:13px}
-.mesa-select{background:#111;border:1px solid #1e1e1e;color:#ccc;padding:6px 10px;font-size:11px;font-family:inherit;outline:none;border-radius:4px;cursor:pointer}
-.mesa-select:focus{border-color:#c9a96e}
-#search{background:#111;border:1px solid #1e1e1e;color:#fff;padding:10px 16px;font-size:12px;font-family:inherit;outline:none;width:100%;max-width:300px;margin-bottom:16px}
+.mesa-select{background:#0a1416;border:1px solid #15201f;color:#ccc;padding:6px 10px;font-size:11px;font-family:inherit;outline:none;border-radius:4px;cursor:pointer}
+.mesa-select:focus{border-color:#00c896}
+.mesa-select:disabled{opacity:.35;cursor:not-allowed}
+.asis-select.si{color:#4caf50;border-color:#4caf5040}
+.asis-select.no{color:#e57373;border-color:#e5737340}
+/* Resumen por mesa */
+#mesas-wrap{margin:0 auto 20px;max-width:900px}
+.mesas-head{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font-size:10px;letter-spacing:2px;color:#555;text-transform:uppercase;margin-bottom:10px}
+#mesas-cant{width:64px;background:#0a1416;border:1px solid #15201f;color:#fff;padding:6px 8px;font-family:inherit;font-size:12px;border-radius:4px;text-align:center}
+.mesas-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#mesa-filtro{display:block;margin:0 auto 10px;width:100%;max-width:300px;background:#0a1416;border:1px solid #15201f;color:#ccc;padding:10px 12px;font-family:inherit;font-size:12px;border-radius:4px}
+#mesas-detalle summary{text-align:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#555;cursor:pointer;list-style-position:inside}
+#mesas-detalle summary:hover{color:#00c896}
+.mesa-chip{padding:5px 10px;border:1px solid #15201f;background:transparent;color:#888;font-size:10px;letter-spacing:1px;cursor:pointer;font-family:inherit;border-radius:14px}
+.mesa-chip.llena{border-color:#e5737360;color:#e57373}
+.mesa-chip.sin{border-color:#c9a84c80;color:#c9a84c}
+.mesa-chip.active{background:#00c89618;border-color:#00c896;color:#00c896}
+/* Catering y duplicados */
+.catering{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;margin:0 auto 20px;font-size:11px;color:#888}
+.catering .cat-t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#555}
+.catering .cat-item{color:#ccc}
+.dup{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#f0a35e;border:1px solid #f0a35e60}
+th.sortable{cursor:pointer;user-select:none}
+.restr-txt{color:#aaa;font-size:11px}
+.restr-edit{margin-left:6px;background:none;border:1px solid #1e2c2e;color:#888;border-radius:4px;padding:2px 7px;cursor:pointer;font-size:11px}
+.restr-edit:hover{border-color:#00c896;color:#00c896}
+/* Selección y borrado */
+.sel-fila,#sel-todos,.elim-sel,#elim-sel-todos{accent-color:#00c896;width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle;cursor:pointer;flex-shrink:0}
+/* toda la celda es tocable: en el celular la casilla sola es un blanco chico */
+.sel-cell label,.sel-all{display:inline-flex;align-items:center;cursor:pointer;padding:6px 4px;min-height:32px}
+.sel-all{font-size:9px;letter-spacing:1px;color:#888;text-transform:uppercase;white-space:nowrap}
+.elim-lbl{display:inline-flex;align-items:center;cursor:pointer;flex:1;min-height:32px}
+.elim-fila .fecha{font-size:11px;color:#777}
+#sort-fila:hover{color:#00c896}
+#elim-sel-bar{display:none;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:11px;color:#ccc}
+#elim-sel-bar.on{display:flex}
+.elim-purge-fila{background:none;border:1px solid #1e2c2e;color:#e57373;border-radius:4px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:11px}
+/* Agregar invitado */
+#add-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+#add-modal.open{display:flex}
+#add-modal .box{background:#0a1416;border:1px solid #15201f;border-radius:8px;padding:20px;width:100%;max-width:380px}
+#add-modal h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:#c9a84c;font-size:20px;margin-bottom:12px}
+#add-modal .lbl{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#666;margin:10px 0 6px}
+#add-modal input[type=text],#add-modal select{width:100%;background:#060d0f;border:1px solid #15201f;color:#fff;padding:9px 12px;font-family:inherit;font-size:13px;border-radius:4px}
+#add-modal .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#ccc;margin-bottom:8px;cursor:pointer}
+#add-error{color:#e57373;font-size:12px;min-height:16px;margin:10px 0}
+#add-modal .acciones{display:flex;gap:10px;justify-content:flex-end}
+.del-fila{background:none;border:1px solid #1e2c2e;color:#e57373;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px}
+.del-fila:hover{border-color:#e57373}
+#sel-bar{display:none;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto 14px;font-size:11px;color:#ccc}
+#sel-bar.on{display:flex}
+#del-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center;padding:16px}
+#del-modal.open{display:flex}
+#del-modal .box{background:#0a1416;border:1px solid #e5737360;border-radius:8px;padding:20px;width:100%;max-width:380px}
+#del-modal h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:#e57373;font-size:20px;margin-bottom:8px}
+#del-texto{font-size:12px;color:#ccc;line-height:1.6;margin-bottom:10px}
+#del-lista{font-size:12px;color:#888;line-height:1.7;margin-bottom:16px;max-height:200px;overflow-y:auto;white-space:pre-line}
+#del-modal .acciones{display:flex;gap:10px;justify-content:flex-end}
+/* Papelera */
+#undo-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:#0a1416;border:1px solid #00c89660;color:#ccc;padding:12px 16px;border-radius:8px;font-size:12px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+#undo-toast.on{display:flex}
+#undo-msg{white-space:nowrap}
+#undo-toast{width:max-content}
+#undo-btn{background:none;border:1px solid #00c896;color:#00c896;border-radius:4px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+#elim-wrap{margin:32px auto 0;max-width:900px}
+#elim-wrap summary{text-align:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#555;cursor:pointer;list-style-position:inside}
+.elim-head{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:#666;margin:12px 0}
+.elim-fila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 10px;border-bottom:1px solid #0e1718;font-size:12px;color:#aaa}
+.elim-fila .elim-nombre{flex:1;color:#ccc}
+.elim-rest{background:none;border:1px solid #1e2c2e;color:#00c896;border-radius:4px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:11px}
+#restr-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center;padding:16px}
+#restr-modal.open{display:flex}
+#restr-modal .box{background:#0a1416;border:1px solid #15201f;border-radius:8px;padding:20px;width:100%;max-width:360px}
+#restr-modal h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:#c9a84c;font-size:20px;margin-bottom:4px}
+#restr-modal .quien{font-size:11px;color:#888;margin-bottom:14px}
+#restr-modal label{display:flex;align-items:center;gap:8px;font-size:13px;color:#ccc;margin-bottom:10px;cursor:pointer}
+#restr-alergia{width:100%;background:#060d0f;border:1px solid #15201f;color:#fff;padding:9px 12px;font-family:inherit;font-size:12px;border-radius:4px;margin-bottom:16px}
+#restr-modal .acciones{display:flex;gap:10px;justify-content:flex-end}
+th.sortable:hover{color:#00c896}
+/* Confirmado sin mesa: hay que asignarle una */
+tr.sin-mesa td{background:rgba(201,168,76,0.08)}
+tr.sin-mesa td:first-child{box-shadow:inset 3px 0 0 #c9a84c}
+tr.sin-mesa .mesa-select:not(.asis-select){border-color:#c9a84c;color:#c9a84c}
+#search{background:#0a1416;border:1px solid #15201f;color:#fff;padding:10px 16px;font-size:12px;font-family:inherit;outline:none;width:100%;max-width:300px;margin:0 auto 16px;display:block}
 #search::placeholder{color:#444}
+/* Pie igual al de la invitación (tema oscuro) */
+footer{padding:60px 24px;text-align:center;border-top:1px solid rgba(255,255,255,0.05);margin-top:48px}
+footer p{font-size:11px;color:#888;letter-spacing:2px;text-transform:uppercase}
+footer small{font-size:10px;color:rgba(255,255,255,0.3);margin-top:8px;display:block}
+footer small a{color:inherit}
+#footer-logo{display:none;margin:16px auto 12px;max-height:56px;max-width:180px;object-fit:contain;filter:invert(1)}
 </style>
 </head>
 <body>
@@ -48,8 +138,35 @@ tr:last-child td{border-bottom:none}
   <div class="stat no"><div class="stat-n" id="st-no">—</div><div class="stat-l">No asisten</div></div>
 </div>
 <div class="actions">
-  <button class="btn" onclick="exportCSV()">⬇ Exportar CSV</button>
+  <button class="btn" onclick="exportCSV()">⬇ Exportar Excel</button>
   <button class="btn btn-share" onclick="shareUrl()">WhatsApp 📲</button>
+  <button class="btn" id="add-btn" style="border-color:#c9a84c;color:#c9a84c" onclick="openAdd()">+ Agregar invitado</button>
+</div>
+<div id="add-modal">
+  <div class="box">
+    <h3>Agregar invitado</h3>
+    <label class="lbl" for="add-nombre">Nombre</label>
+    <input type="text" id="add-nombre" maxlength="80" autocomplete="off">
+    <label class="lbl" for="add-apellido">Apellido</label>
+    <input type="text" id="add-apellido" maxlength="80" autocomplete="off">
+    <label class="lbl" for="add-asistencia">Asistencia</label>
+    <select id="add-asistencia" onchange="addAsistenciaChange()">
+      <option value="si">Asiste</option>
+      <option value="no">No asiste</option>
+    </select>
+    <span class="lbl">Alimentación</span>
+    <label class="chk"><input type="checkbox" id="add-celiaco"> Celíaco/a</label>
+    <label class="chk"><input type="checkbox" id="add-vegetariano"> Vegetariano/a</label>
+    <label class="chk"><input type="checkbox" id="add-vegano"> Vegano/a</label>
+    <input type="text" id="add-alergia" maxlength="200" placeholder="Otra alergia o restricción (opcional)">
+    <label class="lbl" for="add-mesa">Mesa</label>
+    <select id="add-mesa"></select>
+    <div id="add-error"></div>
+    <div class="acciones">
+      <button class="btn" onclick="closeAdd()">Cancelar</button>
+      <button class="btn" id="add-ok" style="border-color:#00c896;color:#00c896" onclick="saveAdd()">Agregar</button>
+    </div>
+  </div>
 </div>
 <input id="search" placeholder="Buscar por nombre..." oninput="renderTable()">
 <div class="filters">
@@ -57,33 +174,535 @@ tr:last-child td{border-bottom:none}
   <button class="filter-btn" data-f="si" onclick="setFilter('si',this)">Confirmados</button>
   <button class="filter-btn" data-f="no" onclick="setFilter('no',this)">No asisten</button>
 </div>
+<div id="mesas-wrap" style="display:none">
+  <div class="mesas-head">
+    <span>Mesas</span>
+    <label>Cantidad <input id="mesas-cant" type="number" min="1" max="60"></label>
+    <button class="btn" style="padding:6px 14px" onclick="saveMesas()">Guardar</button>
+  </div>
+  <select id="mesa-filtro" onchange="setMesaFilter(this.value)" aria-label="Filtrar por mesa"></select>
+  <details id="mesas-detalle">
+    <summary>Ver ocupación de las mesas</summary>
+    <div id="mesas-chips" class="mesas-chips"></div>
+  </details>
+</div>
+<div id="catering" class="catering"></div>
+<div id="sel-bar">
+  <span id="sel-count"></span>
+  <button class="btn" id="del-sel" style="border-color:#e57373;color:#e57373;padding:6px 14px" onclick="pedirBorrar([..._selected])">Eliminar seleccionados</button>
+  <button class="btn" style="padding:6px 14px" onclick="limpiarSel()">Quitar selección</button>
+</div>
+<div id="del-modal">
+  <div class="box">
+    <h3 id="del-titulo">Eliminar invitados</h3>
+    <div id="del-texto"></div>
+    <div id="del-lista"></div>
+    <div class="acciones">
+      <button class="btn" id="del-cancelar" onclick="cerrarBorrar()">Cancelar</button>
+      <button class="btn" id="del-ok" style="border-color:#e57373;color:#e57373" onclick="confirmarBorrar()">Eliminar</button>
+    </div>
+  </div>
+</div>
+<div id="restr-modal">
+  <div class="box">
+    <h3>Alimentación</h3>
+    <div class="quien" id="restr-quien"></div>
+    <label><input type="checkbox" id="restr-celiaco"> Celíaco/a</label>
+    <label><input type="checkbox" id="restr-vegetariano"> Vegetariano/a</label>
+    <label><input type="checkbox" id="restr-vegano"> Vegano/a</label>
+    <input id="restr-alergia" maxlength="200" placeholder="Otra alergia o restricción (opcional)">
+    <div class="acciones">
+      <button class="btn" onclick="closeRestr()">Cancelar</button>
+      <button class="btn" style="border-color:#00c896;color:#00c896" onclick="saveRestr()">Guardar</button>
+    </div>
+  </div>
+</div>
+<label class="sel-all" id="sel-todos-wrap" style="margin:0 0 4px 8px"><input type="checkbox" id="sel-todos" title="Elegir todos los que se ven" onchange="toggleTodos(this.checked)">Seleccionar todos</label>
 <div id="table-wrap"></div>
+<details id="elim-wrap">
+  <summary id="elim-titulo">Eliminados (0)</summary>
+  <div class="elim-head">
+    <label class="sel-all" id="elim-sel-all-lbl"><input type="checkbox" id="elim-sel-todos" onchange="elimToggleTodos(this.checked)">Seleccionar todos</label>
+    <span>Se borran definitivamente a los 30 días.</span>
+    <button class="btn" id="elim-todos" style="padding:6px 14px" onclick="restaurar(_eliminados.map(r => r.id))">Restaurar todos</button>
+  </div>
+  <div id="elim-sel-bar">
+    <span id="elim-sel-count"></span>
+    <button class="btn" id="elim-purge" style="border-color:#e57373;color:#e57373;padding:6px 14px" onclick="pedirPurgar([..._elimSel])">Eliminar definitivamente</button>
+  </div>
+  <div id="elim-lista"></div>
+</details>
+<div id="undo-toast"><span id="undo-msg"></span><button id="undo-btn" onclick="deshacerBorrado()">Deshacer</button></div>
+<footer>
+  <p id="footer-names"></p>
+  <img id="footer-logo" alt="Logo">
+  <small>Invitación digital · <a id="invite-footer-web" data-brand="web" href="#" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px"><span data-brand="nombre">Cristian Romero Producciones</span></a> · <a id="invite-footer-ig" data-brand="ig" href="#" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px"></a></small>
+</footer>
 <script>
 const params = new URLSearchParams(location.search);
 const slug = params.get('slug') || '';
 const token = params.get('t') || '';
-const WORKER = 'https://crclub-worker.cristian-romero-digital.workers.dev';
+const WORKER = 'https://crclub-worker.cristian-romero-digital.workers.dev'; // confirmaciones (D1)
+const SITE   = 'https://web.cristian-romero-digital.workers.dev';    // invitaciones y ajustes del admin (KV)
 let _all = [];
 let _filter = 'todos';
+let _mesas = 20, _capacidad = 10;
+let _mesaFilter = null; // null = todas, 0 = confirmados sin mesa, n = mesa n
+let _sort = { col: null, dir: 1 };
+let _selected = new Set();   // ids elegidos para borrar
+let _visibles = [];          // ids que muestra la tabla ahora (filtros aplicados)
+let _porBorrar = [];
+let _eliminados = [];        // papelera (se restaura durante 30 días)
+let _undoIds = [], _undoTimer = null;
+let _elimSel = new Set();    // elegidos en la papelera para eliminar definitivamente
+let _avisoModo = 'borrar';   // el mismo aviso sirve para borrar y para eliminar definitivo
+
+// ── Marca: ajustes del admin de CR Producciones (crd_settings), como las invitaciones ──
+function brandIgUrl(v) { return /^https?:/.test(v) ? v : 'https://www.instagram.com/' + String(v).replace(/^@/, ''); }
+
+async function loadBrand() {
+  const b = { nombre: 'Cristian Romero Producciones', logo_url: '', logo_filter: '', whatsapp: '', instagram: '', web: '' };
+  try {
+    const r = await fetch(SITE + '/crd_settings?t=' + Date.now());
+    if (!r.ok) throw new Error('settings ' + r.status);
+    const st = await r.json() || {};
+    b.logo_url = st.logoUrl || '';
+    b.logo_filter = st.logoFilter || '';
+    b.whatsapp = st.waSuffix || '';
+    b.instagram = st.entregaIgUrl || st.instagram || '';
+    b.web = st.entregaWebUrl || '';
+  } catch (e) {}
+  return b;
+}
+
+function applyBrand(b) {
+  document.querySelectorAll('[data-brand]').forEach(function (el) {
+    const k = el.getAttribute('data-brand');
+    if (k === 'nombre') { el.textContent = b.nombre; return; }
+    if (k === 'web')    { if (b.web) { el.href = b.web; el.style.display = ''; } else el.removeAttribute('href'); return; }
+    if (k === 'ig')     { if (b.instagram) { el.href = brandIgUrl(b.instagram); el.style.display = ''; } else el.style.display = 'none'; return; }
+  });
+}
+
+// Pie igual al de la invitación: nombre del evento, logo (el propio de la
+// invitación o el de la marca asignada al cliente), web/IG de la marca y crédito.
+async function renderFooter() {
+  const [cfgInv, brand] = await Promise.all([
+    fetch(SITE + '/invite/' + slug).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    loadBrand()
+  ]);
+  document.getElementById('footer-names').textContent = cfgInv.novios || '';
+  applyBrand(brand);
+  const igEl = document.getElementById('invite-footer-ig');
+  if (igEl && brand.instagram) {
+    igEl.textContent = '@' + brandIgUrl(brand.instagram)
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
+  }
+  const le = document.getElementById('footer-logo');
+  if (cfgInv.logo_dark) {
+    le.src = cfgInv.logo_dark; le.style.display = 'block';
+  } else if (brand.logo_url) {
+    le.src = brand.logo_url; le.style.display = 'block';
+    if (brand.logo_filter) le.style.filter = brand.logo_filter;
+  }
+}
 
 async function init() {
+  if (slug) renderFooter();
   if (!slug || !token) {
-    document.getElementById('table-wrap').innerHTML = '<div class="empty">URL inválida. Pedile el link al equipo.</div>';
+    document.getElementById('table-wrap').innerHTML = '<div class="empty">URL inválida. Pedile el link al organizador.</div>';
     return;
   }
+  document.getElementById('panel-titulo').textContent = slug.split('-').slice(0,-1).join(' ') || 'Invitados';
+  document.getElementById('panel-meta').textContent = 'Confirmaciones de asistencia';
+  await loadData();
+}
+
+async function loadData() {
   try {
     const res = await fetch(WORKER + '/rsvp/' + slug + '?t=' + encodeURIComponent(token));
     if (!res.ok) { document.getElementById('table-wrap').innerHTML = '<div class="empty">Acceso denegado o invitación no encontrada.</div>'; return; }
     const data = await res.json();
     _all = data.responses || [];
-    document.getElementById('st-total').textContent = data.total;
-    document.getElementById('st-si').textContent = data.total_si;
-    document.getElementById('st-no').textContent = data.total_no;
-    document.getElementById('panel-titulo').textContent = slug.split('-').slice(0,-1).join(' ') || 'Invitados';
-    document.getElementById('panel-meta').textContent = 'Confirmaciones de asistencia';
+    _eliminados = data.eliminados || [];
+    _mesas = data.mesas || 20;
+    _capacidad = data.capacidad || 10;
+    if (_mesaFilter > _mesas) _mesaFilter = null;
+    document.getElementById('mesas-cant').value = _mesas;
+    document.getElementById('mesas-wrap').style.display = '';
+    updateStats();
+    renderMesas();
+    renderCatering();
     renderTable();
+    renderEliminados();
   } catch(e) {
     document.getElementById('table-wrap').innerHTML = '<div class="empty">Error al cargar. Intentá de nuevo.</div>';
+  }
+}
+
+// Confirmados por mesa (los que no asisten no ocupan lugar).
+function ocupacion() {
+  const occ = {};
+  _all.forEach(r => { if (r.asistencia === 'si' && r.mesa) occ[r.mesa] = (occ[r.mesa] || 0) + 1; });
+  return occ;
+}
+
+function renderMesas() {
+  const occ = ocupacion();
+  const sinMesa = _all.filter(r => r.asistencia === 'si' && !r.mesa).length;
+  const chip = (texto, valor, clase) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mesa-chip' + (clase ? ' ' + clase : '') + (_mesaFilter === valor ? ' active' : '');
+    b.textContent = texto;
+    b.onclick = () => { _mesaFilter = _mesaFilter === valor ? null : valor; renderMesas(); renderTable(); };
+    return b;
+  };
+  const chips = [chip('Todas', null), chip('Sin mesa (' + sinMesa + ')', 0, sinMesa ? 'sin' : '')];
+  for (let n = 1; n <= _mesas; n++) {
+    const c = occ[n] || 0;
+    chips.push(chip('Mesa ' + n + ' · ' + c + '/' + _capacidad, n, c >= _capacidad ? 'llena' : ''));
+  }
+  document.getElementById('mesas-chips').replaceChildren(...chips);
+  // Desplegable con lo mismo (en el celular la grilla de chips ocupa demasiado).
+  const sel = document.getElementById('mesa-filtro');
+  const opt = (texto, valor) => { const o = document.createElement('option'); o.value = valor; o.textContent = texto; return o; };
+  const opts = [opt('Todas las mesas', ''), opt('Sin mesa (' + sinMesa + ')', '0')];
+  for (let n = 1; n <= _mesas; n++) {
+    const c = occ[n] || 0;
+    opts.push(opt('Mesa ' + n + ' · ' + c + '/' + _capacidad + (c >= _capacidad ? ' · llena' : ''), String(n)));
+  }
+  sel.replaceChildren(...opts);
+  sel.value = _mesaFilter === null ? '' : String(_mesaFilter);
+}
+function setMesaFilter(v) {
+  _mesaFilter = v === '' ? null : Number(v);
+  renderMesas();
+  renderTable();
+}
+
+// Las mismas opciones que el formulario de la invitación. Lo guardado es texto:
+// "Celíaco/a, Vegano/a, Alergia: maní, nueces" (la alergia va última y puede tener comas).
+const RESTR_OPCIONES = [['celiaco', 'Celíaco/a'], ['vegetariano', 'Vegetariano/a'], ['vegano', 'Vegano/a']];
+function parseRestr(str) {
+  const out = { celiaco: false, vegetariano: false, vegano: false, alergia: '', otros: [] };
+  const partes = String(str || '').split(',');
+  for (let i = 0; i < partes.length; i++) {
+    const t = partes[i].trim();
+    if (!t) continue;
+    const op = RESTR_OPCIONES.find(([, l]) => l.toLowerCase() === t.toLowerCase());
+    if (op) { out[op[0]] = true; continue; }
+    if (/^alergia\s*:/i.test(t)) { out.alergia = partes.slice(i).join(',').trim().replace(/^alergia\s*:\s*/i, ''); break; }
+    out.otros.push(t); // datos viejos con texto libre ("Kosher", "Sin lactosa")
+  }
+  return out;
+}
+function serializeRestr(p) {
+  const r = RESTR_OPCIONES.filter(([k]) => p[k]).map(([, l]) => l);
+  if (p.alergia) r.push('Alergia: ' + p.alergia);
+  return r.join(', ');
+}
+
+// Restricciones de los confirmados, para pasarle al catering: [[texto, cantidad], ...]
+// de mayor a menor. Lo usan el resumen del panel y el CSV.
+function cateringConteo() {
+  const cont = {}, label = {};
+  const sumar = t => { const k = t.toLowerCase(); cont[k] = (cont[k] || 0) + 1; if (!label[k]) label[k] = t; };
+  _all.filter(r => r.asistencia === 'si').forEach(r => {
+    const p = parseRestr(r.restricciones);
+    RESTR_OPCIONES.forEach(([k, l]) => { if (p[k]) sumar(l); });
+    p.otros.forEach(sumar);
+    if (p.alergia) sumar('Alergia: ' + p.alergia);
+  });
+  return Object.keys(cont).sort((a, b) => cont[b] - cont[a] || label[a].localeCompare(label[b], 'es')).map(k => [label[k], cont[k]]);
+}
+function renderCatering() {
+  const items = cateringConteo();
+  const el = document.getElementById('catering');
+  if (!items.length) { el.replaceChildren(); return; }
+  const t = document.createElement('span'); t.className = 'cat-t'; t.textContent = 'Para el catering';
+  el.replaceChildren(t, ...items.map(([l, n]) => { const s = document.createElement('span'); s.className = 'cat-item'; s.textContent = l + ': ' + n; return s; }));
+}
+
+let _restrId = null;
+function openRestr(id) {
+  const r = _all.find(x => x.id === id);
+  if (!r) return;
+  _restrId = id;
+  const p = parseRestr(r.restricciones);
+  RESTR_OPCIONES.forEach(([k]) => { document.getElementById('restr-' + k).checked = p[k]; });
+  // Texto libre viejo + alergia van al mismo campo: es lo que el panel puede editar.
+  document.getElementById('restr-alergia').value = [...p.otros, p.alergia].filter(Boolean).join(', ');
+  document.getElementById('restr-quien').textContent = 'Fila ' + numero(r) + ' · ' + r.nombre + ' ' + r.apellido;
+  document.getElementById('restr-modal').classList.add('open');
+}
+function closeRestr() { document.getElementById('restr-modal').classList.remove('open'); _restrId = null; }
+async function saveRestr() {
+  const r = _all.find(x => x.id === _restrId);
+  if (!r) return closeRestr();
+  const p = { alergia: document.getElementById('restr-alergia').value.trim() };
+  RESTR_OPCIONES.forEach(([k]) => { p[k] = document.getElementById('restr-' + k).checked; });
+  const valor = serializeRestr(p);
+  try {
+    await patchRsvp(r.id, { restricciones: valor });
+    r.restricciones = valor;
+    closeRestr();
+    renderCatering();
+    renderTable();
+  } catch (e) {
+    closeRestr();
+    await onPatchError(e, r, 'guardar la alimentación');
+  }
+}
+
+// ── Selección y borrado ──
+function renderSelBar() {
+  const bar = document.getElementById('sel-bar');
+  bar.classList.toggle('on', _selected.size > 0);
+  document.getElementById('sel-count').textContent = _selected.size + (_selected.size === 1 ? ' seleccionado' : ' seleccionados');
+  const todos = document.getElementById('sel-todos');
+  if (todos) todos.checked = _visibles.length > 0 && _visibles.every(id => _selected.has(id));
+}
+function toggleSel(id, on) { if (on) _selected.add(id); else _selected.delete(id); renderSelBar(); }
+// "Elegir todos" = todos los que se están viendo (respeta buscador y filtros).
+function toggleTodos(on) { _visibles.forEach(id => on ? _selected.add(id) : _selected.delete(id)); renderTable(); }
+function limpiarSel() { _selected.clear(); renderTable(); }
+function abrirAviso(modo, titulo, texto, quienes, okTxt) {
+  _avisoModo = modo;
+  const n = quienes.length;
+  document.getElementById('del-titulo').textContent = titulo;
+  document.getElementById('del-texto').textContent = texto;
+  document.getElementById('del-lista').textContent = quienes.slice(0, 10).join('\n') + (n > 10 ? '\n…y ' + (n - 10) + ' más' : '');
+  document.getElementById('del-ok').textContent = okTxt;
+  document.getElementById('del-modal').classList.add('open');
+}
+function pedirBorrar(ids) {
+  _porBorrar = ids.filter(id => _all.some(r => r.id === id));
+  if (!_porBorrar.length) return;
+  const n = _porBorrar.length;
+  abrirAviso('borrar', 'Eliminar invitados',
+    'Vas a eliminar ' + n + (n === 1 ? ' invitado' : ' invitados') + '. Van a quedar en "Eliminados" (abajo de todo) y se pueden restaurar durante 30 días.',
+    _porBorrar.map(id => _all.find(r => r.id === id)).map(r => 'Fila ' + numero(r) + ' · ' + r.nombre + ' ' + r.apellido), 'Eliminar');
+}
+function pedirPurgar(ids) {
+  _porBorrar = ids.filter(id => _eliminados.some(r => r.id === id));
+  if (!_porBorrar.length) return;
+  const n = _porBorrar.length;
+  abrirAviso('purgar', 'Eliminar definitivamente',
+    'Vas a eliminar definitivamente ' + n + (n === 1 ? ' invitado' : ' invitados') + '. No se van a poder restaurar.',
+    _porBorrar.map(id => _eliminados.find(r => r.id === id)).map(r => r.nombre + ' ' + r.apellido), 'Eliminar definitivamente');
+}
+function cerrarBorrar() { document.getElementById('del-modal').classList.remove('open'); _porBorrar = []; }
+async function confirmarBorrar() {
+  if (_avisoModo === 'purgar') return confirmarPurgar();
+  const ids = _porBorrar;
+  const btn = document.getElementById('del-ok');
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER + '/rsvp/' + slug + '/delete?t=' + encodeURIComponent(token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.mensaje || d.error || 'HTTP ' + res.status); }
+    const borrar = new Set(ids);
+    const ahora = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    _eliminados = _all.filter(r => borrar.has(r.id)).map(r => ({ ...r, borrado_at: ahora })).concat(_eliminados);
+    _all = _all.filter(r => !borrar.has(r.id));
+    ids.forEach(id => _selected.delete(id));
+    cerrarBorrar();
+    updateStats();
+    renderMesas();
+    renderCatering();
+    renderTable();
+    renderEliminados();
+    mostrarDeshacer(ids);
+  } catch (e) {
+    cerrarBorrar();
+    alert('No se pudo eliminar: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── Papelera ──
+function renderEliminados() {
+  const vivos = new Set(_eliminados.map(r => r.id));
+  [..._elimSel].forEach(id => { if (!vivos.has(id)) _elimSel.delete(id); });
+  document.getElementById('elim-titulo').textContent = 'Eliminados (' + _eliminados.length + ')';
+  document.getElementById('elim-todos').style.display = _eliminados.length ? '' : 'none';
+  document.getElementById('elim-sel-all-lbl').style.display = _eliminados.length ? '' : 'none';
+  document.getElementById('elim-sel-todos').checked = _eliminados.length > 0 && _eliminados.every(r => _elimSel.has(r.id));
+  document.getElementById('elim-sel-bar').classList.toggle('on', _elimSel.size > 0);
+  document.getElementById('elim-sel-count').textContent = _elimSel.size + (_elimSel.size === 1 ? ' seleccionado' : ' seleccionados');
+  document.getElementById('elim-lista').replaceChildren(..._eliminados.map(r => {
+    const f = document.createElement('div'); f.className = 'elim-fila';
+    const lbl = document.createElement('label'); lbl.className = 'elim-lbl';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'elim-sel'; c.checked = _elimSel.has(r.id);
+    c.onchange = () => { if (c.checked) _elimSel.add(r.id); else _elimSel.delete(r.id); renderEliminados(); };
+    const n = document.createElement('span'); n.className = 'elim-nombre'; n.textContent = r.nombre + ' ' + r.apellido;
+    lbl.append(c, n);
+    const d = document.createElement('span'); d.className = 'fecha'; d.textContent = 'Eliminado el ' + fmtDate(r.borrado_at);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'elim-rest'; b.textContent = 'Restaurar';
+    b.onclick = () => restaurar([r.id]);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'elim-purge-fila'; x.textContent = 'Eliminar definitivo';
+    x.onclick = () => pedirPurgar([r.id]);
+    f.append(lbl, d, b, x);
+    return f;
+  }));
+}
+function elimToggleTodos(on) { _elimSel = on ? new Set(_eliminados.map(r => r.id)) : new Set(); renderEliminados(); }
+async function confirmarPurgar() {
+  const ids = _porBorrar;
+  const btn = document.getElementById('del-ok');
+  btn.disabled = true;
+  try {
+    const res = await fetch(WORKER + '/rsvp/' + slug + '/purge?t=' + encodeURIComponent(token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.mensaje || d.error || 'HTTP ' + res.status); }
+    const fuera = new Set(ids);
+    _eliminados = _eliminados.filter(r => !fuera.has(r.id));
+    ids.forEach(id => _elimSel.delete(id));
+    cerrarBorrar();
+    renderEliminados();
+  } catch (e) {
+    cerrarBorrar();
+    alert('No se pudo eliminar: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── Agregar invitado ──
+function openAdd() {
+  ['add-nombre', 'add-apellido', 'add-alergia'].forEach(id => { document.getElementById(id).value = ''; });
+  RESTR_OPCIONES.forEach(([k]) => { document.getElementById('add-' + k).checked = false; });
+  document.getElementById('add-asistencia').value = 'si';
+  document.getElementById('add-error').textContent = '';
+  document.getElementById('add-mesa').innerHTML = mesaOptions(null, ocupacion());
+  addAsistenciaChange();
+  document.getElementById('add-modal').classList.add('open');
+  document.getElementById('add-nombre').focus();
+}
+function closeAdd() { document.getElementById('add-modal').classList.remove('open'); }
+function addAsistenciaChange() {
+  const m = document.getElementById('add-mesa');
+  m.disabled = document.getElementById('add-asistencia').value !== 'si';
+  if (m.disabled) m.value = '';
+}
+async function saveAdd() {
+  const err = document.getElementById('add-error');
+  const nombre = document.getElementById('add-nombre').value.trim();
+  const apellido = document.getElementById('add-apellido').value.trim();
+  if (!nombre || !apellido) { err.textContent = 'Completá nombre y apellido.'; return; }
+  const p = { alergia: document.getElementById('add-alergia').value.trim() };
+  RESTR_OPCIONES.forEach(([k]) => { p[k] = document.getElementById('add-' + k).checked; });
+  const body = { nombre, apellido, asistencia: document.getElementById('add-asistencia').value, restricciones: serializeRestr(p) };
+  const mesa = document.getElementById('add-mesa').value;
+  if (mesa && body.asistencia === 'si') body.mesa = Number(mesa);
+  const btn = document.getElementById('add-ok');
+  btn.disabled = true; err.textContent = '';
+  try {
+    const res = await fetch(WORKER + '/rsvp/' + slug + '/add?t=' + encodeURIComponent(token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { err.textContent = d.mensaje || d.error || 'No se pudo agregar.'; return; }
+    closeAdd();
+    await loadData();
+  } catch (e) {
+    err.textContent = 'No se pudo agregar. Revisá la conexión.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+function mostrarDeshacer(ids) {
+  _undoIds = ids;
+  document.getElementById('undo-msg').textContent = ids.length === 1 ? 'Se eliminó 1 invitado' : 'Se eliminaron ' + ids.length + ' invitados';
+  document.getElementById('undo-toast').classList.add('on');
+  clearTimeout(_undoTimer);
+  _undoTimer = setTimeout(ocultarDeshacer, 10000);
+}
+function ocultarDeshacer() { document.getElementById('undo-toast').classList.remove('on'); _undoIds = []; clearTimeout(_undoTimer); }
+function deshacerBorrado() { const ids = _undoIds; ocultarDeshacer(); if (ids.length) restaurar(ids); }
+// El Worker decide la mesa al restaurar (si se llenó o ya no existe, vuelve sin mesa):
+// por eso se recarga la lista en vez de reponer la fila local.
+async function restaurar(ids) {
+  if (!ids.length) return;
+  try {
+    const res = await fetch(WORKER + '/rsvp/' + slug + '/restore?t=' + encodeURIComponent(token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.mensaje || d.error || 'HTTP ' + res.status); }
+    ocultarDeshacer();
+    await loadData();
+  } catch (e) {
+    alert('No se pudo restaurar: ' + e.message);
+  }
+}
+
+// Número fijo de cada respuesta (orden de llegada): no cambia al ordenar ni filtrar,
+// así "Posible duplicado de #12" siempre apunta a la misma fila.
+function numero(r) { return _all.indexOf(r) + 1; }
+
+// Texto comparable: sin mayúsculas, tildes ni espacios de más ("Lucía " = "lucia").
+function normTexto(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+}
+// Misma persona respondiendo dos veces.
+function dupKey(r) { return normTexto(r.nombre + ' ' + r.apellido); }
+
+const SORTS = {
+  fila:       r => numero(r),
+  nombre:     r => (r.nombre + ' ' + r.apellido).replace(/\s+/g, ' ').trim(),
+  asistencia: r => r.asistencia === 'si' ? 0 : 1,
+  respondido: r => r.created_at || '',
+  modificado: r => r.modificado_at,             // null = nunca, siempre al final
+  mesa:       r => r.asistencia === 'si' && r.mesa ? r.mesa : null
+};
+function sortBy(col) {
+  _sort = _sort.col === col ? { col, dir: -_sort.dir } : { col, dir: 1 };
+  renderTable();
+}
+function ordenar(rows) {
+  if (!_sort.col) return rows;
+  const key = SORTS[_sort.col];
+  return rows.slice().sort((a, b) => {
+    const x = key(a), y = key(b);
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    const c = typeof x === 'string' ? x.localeCompare(y, 'es') : x - y;
+    return c * _sort.dir;
+  });
+}
+function th(texto, col) {
+  if (!col) return '<th>' + texto + '</th>';
+  const flecha = _sort.col === col ? (_sort.dir === 1 ? ' ▲' : ' ▼') : '';
+  return '<th class="sortable" onclick="sortBy(\'' + col + '\')">' + texto + flecha + '</th>';
+}
+
+async function saveMesas() {
+  const n = Number(document.getElementById('mesas-cant').value);
+  try {
+    const res = await fetch(WORKER + '/rsvp/' + slug + '/config?t=' + encodeURIComponent(token), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mesas: n })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { alert('No se pudo cambiar la cantidad de mesas: ' + (data.mensaje || data.error || 'HTTP ' + res.status)); document.getElementById('mesas-cant').value = _mesas; return; }
+    _mesas = n;
+    if (_mesaFilter > _mesas) _mesaFilter = null;
+    renderMesas();
+    renderTable();
+  } catch(e) {
+    alert('No se pudo cambiar la cantidad de mesas. Revisá la conexión.');
   }
 }
 
@@ -95,56 +714,231 @@ function setFilter(f, btn) {
 }
 
 function renderTable() {
-  const q = document.getElementById('search').value.toLowerCase();
+  const q = normTexto(document.getElementById('search').value);
+  const grupos = {};
+  _all.forEach(r => { const k = dupKey(r); (grupos[k] = grupos[k] || []).push(numero(r)); });
+  const dupDe = r => grupos[dupKey(r)].filter(n => n !== numero(r));
   let rows = _all.filter(r => {
     const matchFilter = _filter === 'todos' || r.asistencia === _filter;
-    const matchSearch = !q || (r.nombre + ' ' + r.apellido).toLowerCase().includes(q);
-    return matchFilter && matchSearch;
+    const matchSearch = !q || dupKey(r).includes(q);
+    const matchMesa = _mesaFilter === null || (r.asistencia === 'si' && (_mesaFilter === 0 ? !r.mesa : r.mesa === _mesaFilter));
+    return matchFilter && matchSearch && matchMesa;
   });
+  _visibles = rows.map(r => r.id);
+  renderSelBar();
+  document.getElementById('sel-todos-wrap').style.display = rows.length ? '' : 'none';
   if (!rows.length) { document.getElementById('table-wrap').innerHTML = '<div class="empty">Sin resultados.</div>'; return; }
+  const occ = ocupacion();
+  rows = ordenar(rows);
   document.getElementById('table-wrap').innerHTML = `<table>
-    <thead><tr><th>#</th><th>Nombre</th><th>Asistencia</th><th>Fecha</th><th>Mesa</th></tr></thead>
-    <tbody>${rows.map((r, i) => `<tr>
-      <td style="color:#555">${i+1}</td>
+    <thead><tr><th class="sortable" id="sort-fila" onclick="sortBy('fila')">Fila${_sort.col === 'fila' ? (_sort.dir === 1 ? ' ▲' : ' ▼') : ''}</th>${th('Nombre', 'nombre')}${th('Asistencia', 'asistencia')}${th('Alimentación')}${th('Respondió el', 'respondido')}${th('Se modificó el', 'modificado')}${th('Mesa', 'mesa')}<th></th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr${r.asistencia === 'si' && !r.mesa ? ' class="sin-mesa" title="Confirmado sin mesa asignada"' : ''}>
+      <td class="sel-cell" style="color:#555;white-space:nowrap"><label><input type="checkbox" class="sel-fila" aria-label="Elegir fila ${numero(r)}"${_selected.has(r.id) ? ' checked' : ''} onchange="toggleSel(${r.id}, this.checked)"><span class="num-fila">${numero(r)}</span></label></td>
       <td>
-        <div>${esc(r.nombre)} ${esc(r.apellido)}</div>
-        ${r.restricciones ? '<div class="restricciones">🥗 ' + esc(r.restricciones) + '</div>' : ''}
+        <div class="nombre-txt">${esc(r.nombre)} ${esc(r.apellido)}${dupDe(r).length ? '<span class="dup" title="Hay otra respuesta con el mismo nombre">Posible duplicado de ' + (dupDe(r).length === 1 ? 'la fila ' : 'las filas ') + dupDe(r).join(', ') + '</span>' : ''}</div>
         ${r.mensaje ? '<div class="restricciones">💬 ' + esc(r.mensaje) + '</div>' : ''}
       </td>
-      <td><span class="badge ${r.asistencia}">${r.asistencia === 'si' ? 'Confirma ✓' : 'No asiste'}</span></td>
+      <td><select class="mesa-select asis-select ${r.asistencia === 'si' ? 'si' : 'no'}" onchange="setAsistencia(${r.id}, this.value)">
+        <option value="si"${r.asistencia === 'si' ? ' selected' : ''}>Asiste</option>
+        <option value="no"${r.asistencia === 'si' ? '' : ' selected'}>No asiste</option>
+      </select></td>
+      <td><span class="restr-txt">${r.restricciones ? esc(r.restricciones) : '—'}</span><button type="button" class="restr-edit" title="Modificar alimentación" onclick="openRestr(${r.id})">✎</button></td>
       <td style="color:#555;white-space:nowrap">${fmtDate(r.created_at)}</td>
-      <td><select class="mesa-select" onchange="setMesa(${r.id}, this.value)">${mesaOptions(r.mesa)}</select></td>
+      <td style="color:#555;white-space:nowrap">${r.modificado_at ? fmtDate(r.modificado_at) : '—'}</td>
+      <td><select class="mesa-select" onchange="setMesa(${r.id}, this.value)"${r.asistencia === 'si' ? '' : ' disabled title="Solo se asigna mesa a quien asiste"'}>${mesaOptions(r.asistencia === 'si' ? r.mesa : null, occ)}</select></td>
+      <td><button type="button" class="del-fila" title="Eliminar a ${esc(r.nombre)} ${esc(r.apellido)}" onclick="pedirBorrar([${r.id}])">🗑</button></td>
     </tr>`).join('')}</tbody>
   </table>`;
 }
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-function mesaOptions(current) {
+// Cada mesa muestra su cupo; las llenas no se pueden elegir (salvo la que ya tiene).
+function mesaOptions(current, occ) {
   let opts = '<option value="">Sin mesa</option>';
-  for (let n = 1; n <= 20; n++) opts += `<option value="${n}"${current === n ? ' selected' : ''}>Mesa ${n}</option>`;
+  for (let n = 1; n <= _mesas; n++) {
+    const c = occ[n] || 0;
+    const llena = c >= _capacidad && current !== n;
+    opts += `<option value="${n}"${current === n ? ' selected' : ''}${llena ? ' disabled' : ''}>Mesa ${n} (${c}/${_capacidad})</option>`;
+  }
   return opts;
 }
-async function setMesa(id, value) {
-  try {
-    await fetch(WORKER + '/rsvp/' + slug + '/' + id + '?t=' + encodeURIComponent(token), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mesa: value || null })
-    });
-    const r = _all.find(r => r.id === id);
-    if (r) r.mesa = value ? Number(value) : null;
-  } catch(e) {}
+function updateStats() {
+  const si = _all.filter(r => r.asistencia === 'si').length;
+  document.getElementById('st-total').textContent = _all.length;
+  document.getElementById('st-si').textContent = si;
+  document.getElementById('st-no').textContent = _all.length - si;
 }
-function fmtDate(s) { if (!s) return ''; const d = new Date(s+'Z'); return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}) + ' ' + d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}); }
+async function patchRsvp(id, body) {
+  const res = await fetch(WORKER + '/rsvp/' + slug + '/' + id + '?t=' + encodeURIComponent(token), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const d = await res.json().catch(() => ({}));
+    const e = new Error(d.mensaje || d.error || 'HTTP ' + res.status);
+    e.code = d.error;
+    throw e;
+  }
+}
+// Error de guardado: si otra persona cambió al invitado, se avisa y se recarga la lista.
+async function onPatchError(e, r, accion) {
+  if (e.code === 'conflicto') {
+    alert('Otra persona cambió a ' + (r ? r.nombre + ' ' + r.apellido : 'este invitado') + ' mientras editabas. Se actualizó la lista.');
+    await loadData();
+    return;
+  }
+  alert('No se pudo ' + accion + ': ' + e.message);
+  renderTable();
+}
+async function setMesa(id, value) {
+  const r = _all.find(r => r.id === id);
+  try {
+    await patchRsvp(id, { mesa: value || null, prev: { asistencia: r.asistencia, mesa: r.mesa } });
+    r.mesa = value ? Number(value) : null;
+    renderMesas();
+    renderTable(); // actualiza el remarcado de "confirmado sin mesa"
+  } catch(e) {
+    await onPatchError(e, r, 'guardar la mesa');
+  }
+}
+async function setAsistencia(id, value) {
+  const r = _all.find(r => r.id === id);
+  try {
+    await patchRsvp(id, { asistencia: value, prev: { asistencia: r.asistencia, mesa: r.mesa } });
+    if (!(r.asistencia === 'si' && value === 'si')) r.mesa = null;
+    // Mismo formato que guarda el worker (UTC, sin zona): fmtDate le agrega la Z.
+    if (r.asistencia !== value) r.modificado_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    r.asistencia = value;
+    updateStats();
+    renderMesas();
+    renderCatering();
+    renderTable();
+  } catch(e) {
+    await onPatchError(e, r, 'cambiar la asistencia');
+  }
+}
+function fmtDate(s) { if (!s) return ''; const d = new Date(s+'Z'); return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}) + ' hs'; }
 
-function exportCSV() {
+async function exportCSV() {
+  // confirm() es sincrónico y va antes de cualquier await: el toque sigue siendo
+  // un gesto válido para el menú Compartir del celular.
+  const sinMesa = _all.filter(r => r.asistencia === 'si' && !r.mesa);
+  if (sinMesa.length) {
+    const nombres = sinMesa.slice(0, 15).map(r => '• ' + r.nombre + ' ' + r.apellido).join('\n');
+    const resto = sinMesa.length > 15 ? '\n…y ' + (sinMesa.length - 15) + ' más' : '';
+    const msg = (sinMesa.length === 1 ? 'Este invitado confirmado no tiene mesa asignada:' : 'Estos ' + sinMesa.length + ' invitados confirmados no tienen mesa asignada:')
+      + '\n\n' + nombres + resto + '\n\n¿Exportar igual?';
+    if (!confirm(msg)) return;
+  }
   const rows = _all.filter(r => _filter === 'todos' || r.asistencia === _filter);
-  const header = ['Nombre','Apellido','Asistencia','Restricciones','Mensaje','Mesa','Fecha'];
-  const csv = [header, ...rows.map(r => [r.nombre, r.apellido, r.asistencia === 'si' ? 'Confirma' : 'No asiste', r.restricciones||'', r.mensaje||'', r.mesa||'', r.created_at])].map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const header = ['Fila','Nombre','Apellido','Asistencia','Restricciones','Mensaje','Mesa'];
+  const datos = rows.map(r => [numero(r), r.nombre, r.apellido, r.asistencia === 'si' ? 'Confirma' : 'No asiste', r.restricciones||'', r.mensaje||'', (r.asistencia === 'si' && r.mesa) || '']);
+  // Arriba de todo, lo que necesita el catering (mismo cálculo que el resumen del panel).
+  const catering = cateringConteo();
+  const textoCatering = catering.length ? 'Para el catering (confirmados): ' + catering.map(([l, n]) => l + ': ' + n + '.').join(' ') : '';
+  const name = 'invitados-' + slug + '.xlsx';
+  const blob = armarXlsx(textoCatering, header, datos);
+  // En el celular (iPhone, navegador de WhatsApp) los links de descarga no bajan
+  // nada: se abre el menú Compartir del sistema (Guardar en Archivos, abrir con
+  // Excel/Numbers/Sheets, mandar por WhatsApp). En la compu, descarga directa.
+  const file = new File([blob], name, { type: XLSX_MIME });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = 'data:text/csv;charset=utf-8,﻿' + encodeURIComponent(csv);
-  a.download = 'invitados-' + slug + '.csv';
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ── Excel (.xlsx) armado a mano ─────────────────────────────────────────────
+// Sin librerías y sincrónico: así, en el celular, el menú Compartir se abre dentro
+// del mismo toque (iOS lo exige). Un .xlsx es un ZIP con XML de Office; acá va sin
+// compresión. Estilos: 1 = catering (blanco, combinado), 2 = encabezado (negro,
+// texto blanco), 3 / 4 = filas intercaladas blanca / gris claro.
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const CRC_TABLA = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLA[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipSinCompresion(archivos) {
+  const enc = new TextEncoder(), partes = [], central = [];
+  let off = 0;
+  archivos.forEach(([nombre, texto]) => {
+    const n = enc.encode(nombre), d = enc.encode(texto), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 33, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(14, 33, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true);
+    partes.push(new Uint8Array(h.buffer), n, d);
+    central.push(new Uint8Array(c.buffer), n);
+    off += 30 + n.length + d.length;
+  });
+  const tamCentral = central.reduce((a, x) => a + x.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true); fin.setUint32(12, tamCentral, true); fin.setUint32(16, off, true);
+  return new Blob([...partes, ...central, new Uint8Array(fin.buffer)], { type: XLSX_MIME });
+}
+// Texto para XML: escapado y sin caracteres de control (Excel no abre el archivo si los hay).
+function escXml(v) { return String(v == null ? '' : v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function armarXlsx(textoCatering, header, datos) {
+  const cols = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, header.length).split('');
+  const celda = (ref, est, v) => typeof v === 'number'
+    ? `<c r="${ref}" s="${est}"><v>${v}</v></c>`
+    : `<c r="${ref}" s="${est}" t="inlineStr"><is><t xml:space="preserve">${escXml(v)}</t></is></c>`;
+  // Ancho de cada columna según su contenido más largo (entre 10 y 45 caracteres).
+  // (las columnas numéricas, como Fila, pueden ser más angostas: mínimo 6).
+  const anchos = cols.map((_, i) => Math.min(45, Math.max(datos.every(f => typeof f[i] === 'number') ? 6 : 10, ...[header, ...datos].map(f => String(f[i] == null ? '' : f[i]).length + 2))));
+  const totalAncho = anchos.reduce((a, b) => a + b, 0);
+  const filas = [];
+  const lineasCat = Math.max(1, Math.ceil(textoCatering.length / (totalAncho * 1.1)));
+  filas.push(`<row r="1" ht="${15 * lineasCat + 8}" customHeight="1">${cols.map((c, i) => celda(c + '1', 1, i ? '' : textoCatering)).join('')}</row>`);
+  filas.push('<row r="2"/>');
+  filas.push(`<row r="3" ht="22" customHeight="1">${header.map((h, i) => celda(cols[i] + '3', 2, h)).join('')}</row>`);
+  datos.forEach((f, k) => {
+    const r = k + 4;
+    filas.push(`<row r="${r}">${f.map((v, i) => celda(cols[i] + r, k % 2 ? 4 : 3, v)).join('')}</row>`);
+  });
+  const ultima = cols[cols.length - 1];
+  const hoja = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<sheetFormatPr defaultRowHeight="18"/>'
+    + '<cols>' + anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>'
+    + '<sheetData>' + filas.join('') + '</sheetData>'
+    + `<mergeCells count="1"><mergeCell ref="A1:${ultima}1"/></mergeCells>`
+    + '</worksheet>';
+  const estilos = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+    + '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FF000000"/><bgColor indexed="64"/></patternFill></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    + '<border><left style="thin"><color rgb="FFDDDDDD"/></left><right style="thin"><color rgb="FFDDDDDD"/></right><top style="thin"><color rgb="FFDDDDDD"/></top><bottom style="thin"><color rgb="FFDDDDDD"/></bottom><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>'
+    + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+    + '</styleSheet>';
+  return zipSinCompresion([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Invitados" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', estilos],
+    ['xl/worksheets/sheet1.xml', hoja]
+  ]);
 }
 
 function shareUrl() {
