@@ -451,7 +451,7 @@ footer small a{color:inherit}
       <input class="form-input" id="rsvp-alergia-detail" placeholder="Describí tu alergia">
     </div>
     <div class="form-group">
-      <label class="form-label">Mensaje (opcional)</label>
+      <label class="form-label" id="rsvp-mensaje-label">Mensaje (opcional)</label>
       <textarea class="form-textarea" id="rsvp-mensaje" placeholder="¿Querés decirnos algo?"></textarea>
     </div>
     <button class="btn-rsvp" id="rsvp-btn" onclick="submitRSVP()">Enviar</button>
@@ -1303,6 +1303,9 @@ function renderRegalo(c) {
 function renderRSVP(c) {
   const sec = document.getElementById('rsvp');
   if (c.tipo === 'save_the_date' || !c.rsvp_activo) { sec.style.display = 'none'; return; }
+  // Título y texto de ayuda del mensaje editables desde el admin (vacío = los de siempre)
+  if (c.rsvp_msg_label) document.getElementById('rsvp-mensaje-label').textContent = c.rsvp_msg_label;
+  if (c.rsvp_msg_placeholder) document.getElementById('rsvp-mensaje').placeholder = c.rsvp_msg_placeholder;
   const titleEl = document.getElementById('rsvp-title');
   const titleCustom = c.text_content && c.text_content['rsvp-title'];
   if (titleCustom) titleEl.textContent = titleCustom;
