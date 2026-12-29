@@ -87,6 +87,8 @@ body { background:var(--bg); color:var(--white); font-family:'Montserrat',sans-s
 .btn-action.active { background:rgba(0,212,232,.12); border-color:var(--cyan); color:var(--cyan); }
 .btn-action.gold { border-color:rgba(245,166,35,.5); color:var(--gold); }
 .btn-action.gold:hover { background:rgba(245,166,35,.1); }
+.sel-cancel-float { display:none; position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:160; background:rgba(10,10,15,.88); border-color:rgba(255,255,255,.35); color:var(--white); backdrop-filter:blur(8px); box-shadow:0 6px 24px rgba(0,0,0,.5); }
+.sel-cancel-float.visible { display:inline-flex; }
 .btn-dl { border-color:rgba(0,212,232,.4); }
 .sel-count { font-size:11px; color:var(--cyan); letter-spacing:.1em; display:none; }
 .sel-count.visible { display:block; }
@@ -291,6 +293,9 @@ body { background:var(--bg); color:var(--white); font-family:'Montserrat',sans-s
       <button class="btn-action gold" id="btn-pedir-album" onclick="abrirPedidoAlbum()" style="display:none">✦ Pedir álbum</button>
     </div>
   </div>
+
+  <!-- CANCELAR SELECCIÓN (flotante, visible mientras se eligen fotos) -->
+  <button class="btn-action sel-cancel-float" id="btn-sel-cancel" onclick="cancelarSeleccionAlbum()">✕ Cancelar</button>
 
   <!-- PANELES (se generan dinámicamente) -->
   <div id="panels-container"></div>
@@ -968,6 +973,7 @@ function toggleSelectMode() {
   const grid = document.getElementById('photos-grid');
   if(grid) grid.classList.toggle('select-mode', selectMode);
   document.getElementById('btn-desel').style.display = selectMode ? 'flex' : 'none';
+  document.getElementById('btn-sel-cancel').classList.toggle('visible', selectMode);
   if(!selectMode) { selectedPhotos.clear(); updateSelCount(); }
 }
 function exitSelectMode() {
@@ -975,6 +981,14 @@ function exitSelectMode() {
   selectedPhotos.clear();
   updateSelCount();
   document.getElementById('btn-desel').style.display = 'none';
+  document.getElementById('btn-sel-cancel').classList.remove('visible');
+}
+// Sale del modo selección y vuelve a navegar las fotos (clic abre el visor)
+function cancelarSeleccionAlbum() {
+  deseleccionarTodo();
+  _selectedAlbumOpt = -1;
+  document.querySelectorAll('.album-opt.selected').forEach(el => el.classList.remove('selected'));
+  if(selectMode) toggleSelectMode();
 }
 function toggleSelect(fileId, idx) {
   if(selectedPhotos.has(fileId)) {

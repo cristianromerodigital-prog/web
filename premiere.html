@@ -310,6 +310,13 @@ body.select-mode .card:hover .card-overlay { opacity:0; }
   font-family:'Montserrat',sans-serif; cursor:pointer; transition:all .3s; margin-bottom:16px;
 }
 .ae-pedir-btn:hover { background:rgba(201,168,76,.1); }
+.ae-cancel-btn {
+  display:none; position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:495; margin:0;
+  border-color:rgba(255,255,255,.35); color:var(--white); background:rgba(10,10,15,.85);
+  backdrop-filter:blur(8px); box-shadow:0 6px 24px rgba(0,0,0,.5);
+}
+.ae-cancel-btn:hover { background:rgba(30,30,38,.95); }
+body.ae-select .ae-cancel-btn { display:inline-flex; }
 .ae-sel-info { font-size:10px; letter-spacing:.2em; color:var(--cyan); margin-bottom:16px; display:none; }
 .ae-sel-info.visible { display:block; }
 
@@ -1296,6 +1303,7 @@ function openAlbumExpand(photos, albumName) {
         </div>
         <div class="ae-sel-info" id="ae-sel-info">0 fotos seleccionadas</div>
         <button class="ae-pedir-btn" onclick="abrirPedidoAlbum()">✦ Pedir álbum</button>
+        <button class="ae-pedir-btn ae-cancel-btn" onclick="aeCancelSelect()">✕ Cancelar</button>
       </div>`;
   }
 
@@ -1353,6 +1361,16 @@ function aeSelectOpt(idx) {
     _aeSelected.clear();
     document.querySelectorAll('.ae-item.ae-selected').forEach(el => el.classList.remove('ae-selected'));
   }
+  aeUpdateSelInfo();
+}
+
+// Sale del modo selección y vuelve a navegar las fotos (clic abre el visor)
+function aeCancelSelect() {
+  _aeSelOpt = -1;
+  _aeSelected.clear();
+  document.querySelectorAll('.ae-album-opt.selected').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.ae-item.ae-selected').forEach(el => el.classList.remove('ae-selected'));
+  document.body.classList.remove('ae-select');
   aeUpdateSelInfo();
 }
 
