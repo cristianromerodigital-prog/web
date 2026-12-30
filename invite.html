@@ -43,8 +43,11 @@ body{background:var(--black);color:var(--white);font-family:'Montserrat',sans-se
   /* 342 y no 390: #hero es un <section> con padding lateral 24px, en un
      viewport 390 (celular/editor) el hero-content queda de 342 — el canvas
      debe reproducir ese mismo ancho o los textos envuelven distinto. */
-  #hero-content{width:342px;height:844px;flex:none;justify-content:center;transform-origin:center center}
 }
+/* Celular y PC: hero-content es un canvas 342x844 (lo que mide en el editor, 390x844
+   menos el padding lateral) escalado entero por fitHeroCanvas. Así los textos y sus
+   offsets guardan la misma proporción entre sí en cualquier pantalla. */
+#hero-content{width:342px;height:844px;flex:none;justify-content:center;transform-origin:center center}
 #hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,12,12,0.3) 0%,rgba(12,12,12,0.5) 60%,rgba(12,12,12,0.85) 100%);z-index:1}
 #hero-content{position:relative;z-index:2;padding:0 24px;display:flex;flex-direction:column;align-items:center}
 .hero-eyebrow{font-size:calc(10px * var(--ts-scale,1));letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;opacity:0.9}
@@ -544,29 +547,38 @@ function toggleSound() {
   const btn = document.getElementById('btn-sound');
   if (!vid) return;
   vid.muted = !vid.muted;
+  if (!vid.muted) vid.play().catch(() => {}); // por si un intento bloqueado lo pausó
   btn.innerHTML = vid.muted ? SVG_MUTE : SVG_VOL;
 }
 
-// Mismo patron que initYoutubeAudio: el primer touch/scroll/click en cualquier parte
-// de la pagina activa el sonido del video, sin obligar a tocar el boton puntual.
+// El primer toque en cualquier parte de la pagina activa el sonido del video, sin
+// obligar a tocar el boton puntual. iPhone lo acepta desde touchstart; Chrome en
+// Android solo desde un toque completo (touchend/click) y, si se intenta antes, pausa
+// el video. Por eso se confirma con play(): si el navegador lo rechaza se vuelve a
+// silenciar (el video sigue) y se reintenta en el proximo toque.
 function initHeroVideoGestureUnmute() {
-  function unmute() {
+  const EVENTS = ['touchstart', 'touchend', 'click'];
+  let pending = false;
+  function stop() { EVENTS.forEach(ev => document.removeEventListener(ev, onGesture)); }
+  function onGesture(e) {
+    if (e.target.closest && e.target.closest('#btn-sound')) return;
     const vid = document.getElementById('hero-media');
     const btn = document.getElementById('btn-sound');
-    if (!vid || !vid.muted) return;
+    if (!vid || !vid.muted) { if (!pending) stop(); return; }
+    pending = true;
     vid.muted = false;
-    if (btn) btn.innerHTML = SVG_VOL;
-    document.removeEventListener('touchstart', unmute);
-    document.removeEventListener('scroll', unmute);
-    document.removeEventListener('click', onClick);
+    vid.play().then(() => {
+      pending = false;
+      if (vid.muted) return; // el usuario lo volvio a silenciar con el boton
+      if (btn) btn.innerHTML = SVG_VOL;
+      stop();
+    }).catch(() => {
+      pending = false;
+      vid.muted = true;
+      vid.play().catch(() => {});
+    });
   }
-  function onClick(e) {
-    if (e.target.closest && e.target.closest('#btn-sound')) return;
-    unmute();
-  }
-  document.addEventListener('touchstart', unmute, { passive: true });
-  document.addEventListener('scroll', unmute, { passive: true });
-  document.addEventListener('click', onClick);
+  EVENTS.forEach(ev => document.addEventListener(ev, onGesture, { passive: true }));
 }
 
 function fmtHs(h) { if (!h) return ''; const t = h.trim(); return /hs\.?\s*$/i.test(t) ? t : t + ' hs.'; }
@@ -663,59 +675,48 @@ function resolveHeroLayout(c) {
 }
 
 // Los offsets se calibran arrastrando dentro del preview del admin, que siempre
-// renderiza a 390x844 (ver HERO_POPUP_NATIVE_W/H en admin.html). Si se aplicaran tal
-// cual en un dispositivo real con otro tamaño de viewport, un offset grande (ej. mover
-// una fecha -260px) queda desproporcionado. Por eso se escalan según el tamaño real de
-// #hero contra esa referencia, para que la posición relativa se mantenga sin importar
-// el dispositivo.
+// renderiza a 390x844 (ver HERO_POPUP_NATIVE_W/H en admin.html). En cualquier otra
+// pantalla (celular o PC) el hero-content es un canvas de ese tamaño escalado entero
+// por fitHeroCanvas, así que los offsets aplican 1:1 dentro del canvas. Escalar solo
+// los offsets (y no los textos) encimaba la fecha con el countdown en pantallas bajas.
 const HERO_LAYOUT_REF_W = 390, HERO_LAYOUT_REF_H = 844;
 const heroCanvasMQ = window.matchMedia('(min-width:769px)');
-function heroLayoutScale() {
-  // En desktop el hero-content es un canvas fijo 390x844 escalado entero por
-  // fitHeroCanvas, así que los offsets del editor aplican 1:1 dentro del canvas.
-  if (heroCanvasMQ.matches) return { sx: 1, sy: 1 };
-  const hero = document.getElementById('hero');
-  if (!hero) return { sx: 1, sy: 1 };
-  const r = hero.getBoundingClientRect();
-  return { sx: (r.width || HERO_LAYOUT_REF_W) / HERO_LAYOUT_REF_W, sy: (r.height || HERO_LAYOUT_REF_H) / HERO_LAYOUT_REF_H };
-}
 
 function fitHeroCanvas() {
   const hc = document.getElementById('hero-content');
   const mw = document.getElementById('hero-media-wrap');
-  if (!heroCanvasMQ.matches) { hc.style.transform = ''; mw.style.width = ''; mw.style.height = ''; return; }
   const r = document.getElementById('hero').getBoundingClientRect();
   // Durante el splash #invite-app esta display:none y el hero mide 0x0 — no
   // aplicar scale(0); se recalcula al mostrar la invitacion (init) o en resize.
   if (!r.width || !r.height) return;
   const scale = Math.min(r.width / HERO_LAYOUT_REF_W, r.height / HERO_LAYOUT_REF_H);
   hc.style.transform = `scale(${scale})`;
-  // Marco de la foto/video: mismo recorte 390x844 que el viewport del celular.
+  // Celular: la foto/video cubre todo el hero. PC: se recorta al marco 390x844 escalado.
+  if (!heroCanvasMQ.matches) { mw.style.width = ''; mw.style.height = ''; return; }
   mw.style.width = (HERO_LAYOUT_REF_W * scale) + 'px';
   mw.style.height = (HERO_LAYOUT_REF_H * scale) + 'px';
 }
 
 window.addEventListener('resize', () => {
   fitHeroCanvas();
-  if (heroLayout) applyHeroLayout(heroLayout); // sx/sy cambian al cruzar el breakpoint
+  if (heroLayout) applyHeroLayout(heroLayout);
 });
 
 // El countdown participa del offset (pos) pero nunca del reorden -- su `order:99`
 // en CSS lo deja siempre al final del grupo, se mueva a donde se mueva.
 function applyHeroLayout(layout) {
-  const { sx, sy } = heroLayoutScale();
   HERO_REORDERABLE_IDS.forEach((id, i) => {
     const el = heroBlockEl(id);
     if (!el) return;
     const ord = layout.order.indexOf(id);
     el.style.order = ord === -1 ? i : ord;
     const p = layout.pos[id] || { x: 0, y: 0 };
-    el.style.transform = (p.x || p.y) ? `translate(${p.x * sx}px,${p.y * sy}px)` : '';
+    el.style.transform = (p.x || p.y) ? `translate(${p.x}px,${p.y}px)` : '';
   });
   const cdEl = heroBlockEl('countdown');
   if (cdEl) {
     const p = (layout.pos && layout.pos.countdown) || { x: 0, y: 0 };
-    cdEl.style.transform = (p.x || p.y) ? `translate(${p.x * sx}px,${p.y * sy}px)` : '';
+    cdEl.style.transform = (p.x || p.y) ? `translate(${p.x}px,${p.y}px)` : '';
   }
 }
 
